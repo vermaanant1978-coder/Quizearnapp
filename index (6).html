@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz & Earn</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef1f8;
+      --text: #141824;
+      --muted: #6b7280;
+      --primary: #635bff;
+      --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #5b4bc4 100%);
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+    .shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding: 14px 14px 88px; display: flex; flex-direction: column; gap: 14px; }
+    .screen { display: flex; flex-direction: column; gap: 14px; }
+    .top-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; gap: 8px; }
+    .user-greet { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--primary-grad); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; flex-shrink: 0; }
+    .user-greet h2 { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-greet span { font-size: 0.72rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .auth-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 7px 12px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .auth-btn.signed-in { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; }
+    .gift-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #fef3c7; color: #d97706; font-size: 1rem; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+    .card { background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.03); }
+    .balance-banner { background: linear-gradient(135deg, #eceafe 0%, #f6f5ff 100%); border: 1px solid #dfdcfc; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .bal-left { display: flex; align-items: center; gap: 12px; }
+    .coin-badge { width: 42px; height: 42px; border-radius: 50%; background: #fef3c7; border: 2px solid #fbbf24; display: grid; place-items: center; font-weight: 900; color: #d97706; font-size: 1.1rem; }
+    .bal-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .bal-lbl { font-size: 0.78rem; color: var(--muted); }
+    .pill-btn { background: #fff; border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-weight: 700; font-size: 0.78rem; color: var(--text); cursor: pointer; }
+    .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card { background: var(--surface); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid rgba(0,0,0,0.03); }
+    .mini-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; flex-shrink: 0; }
+    .mini-card strong { font-size: 0.85rem; display: block; }
+    .mini-card span { font-size: 0.72rem; color: #d97706; font-weight: 700; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+    .sec-head h3 { font-size: 0.94rem; font-weight: 800; }
+    .sec-head button { background: none; border: none; color: var(--primary); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item { background: var(--surface); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .task-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+    .task-logo { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+    .task-info { min-width: 0; }
+    .task-info h4 { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .task-tag { display: inline-block; margin-top: 4px; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #eef2ff; color: var(--primary); }
+    .task-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .coin-chip { font-size: 0.76rem; font-weight: 800; color: #d97706; background: #fef3c7; padding: 2px 8px; border-radius: 999px; }
+    .action-btn { background: var(--primary); color: #fff; border: none; border-radius: 9px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .offer-banner { border-radius: 16px; padding: 15px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; cursor: pointer; }
+    .offer-purple { background: linear-gradient(135deg, #7c73e6 0%, #a29bfe 100%); }
+    .offer-orange { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); }
+    .offer-badge { align-self: flex-start; background: rgba(255,255,255,0.22); font-size: 0.64rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .offer-banner h4 { font-size: 1.15rem; font-weight: 800; }
+    .offer-banner p { font-size: 0.74rem; opacity: 0.92; }
+    .offer-cta { align-self: flex-start; background: #fff; color: #141824; border: none; border-radius: 999px; padding: 6px 13px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .quiz-box { display: flex; flex-direction: column; gap: 12px; }
+    .q-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .q-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+    .q-opts { display: flex; flex-direction: column; gap: 8px; }
+    .q-opt { width: 100%; text-align: left; background: var(--surface-soft); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; font-weight: 600; color: var(--text); cursor: pointer; }
+    .q-opt.correct { background: #d1fae5; border-color: var(--green); color: #065f46; }
+    .q-opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+    .q-opt.removed { visibility: hidden; }
+    .wallet-hero { background: var(--primary-grad); color: #fff; border-radius: 18px; padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .wallet-hero small { opacity: 0.85; font-size: 0.78rem; }
+    .wallet-hero h2 { font-size: 1.85rem; font-weight: 900; margin-top: 2px; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .method-badge { width: 44px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; font-size: 0.72rem; }
+    .method-card strong { font-size: 0.82rem; }
+    .method-card span { font-size: 0.7rem; color: var(--muted); }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row { background: var(--surface); border-radius: 13px; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .input { width: 100%; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-size: 0.84rem; outline: none; }
+    .full-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px; z-index: 40; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-ico { font-size: 1.1rem; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .backdrop.show { display: flex; }
+    .modal { width: 100%; max-width: 370px; background: var(--surface); border-radius: 20px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .bar-wrap { width: 100%; height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s linear; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #141824; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="homeScreen" class="screen">
+      <div class="top-header">
+        <div class="user-greet">
+          <div class="avatar-circle" id="avatarInitial">A</div>
+          <div>
+            <h2 id="greetName">Hi, Anant!</h2>
+            <span id="adModeBadge">App Ready • Tap Any Button</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="auth-btn" id="headerAuthBtn" type="button">Google Sign-In</button>
+          <button class="gift-btn" id="giftBonusBtn" type="button" title="Ad Bonus Box">🎁</button>
+        </div>
+      </div>
+
+      <div class="balance-banner">
+        <div class="bal-left">
+          <div class="coin-badge">★</div>
+          <div>
+            <div class="bal-num" id="homeCoins">0</div>
+            <div class="bal-lbl" id="syncStatusLabel">Available Coins • Guest</div>
+          </div>
+        </div>
+        <button class="pill-btn" id="goWalletBtn" type="button">Go to Wallet</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" id="referMiniCard">
+          <div class="mini-icon" style="background:#ede9fe; color:#6d28d9;">👥</div>
+          <div>
+            <strong>Refer &amp; Earn</strong>
+            <span>+100 after 3 Ads</span>
+          </div>
+        </div>
+        <div class="mini-card" id="spinMiniCard">
+          <div class="mini-icon" style="background:#fef3c7; color:#d97706;">★</div>
+          <div>
+            <strong>Daily Ad Spin</strong>
+            <span>Watch Ad &amp; Win</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Featured Earning Tasks</h3>
+        <button id="viewAllTasksBtn" type="button">View all &gt;</button>
+      </div>
+
+      <div class="task-list" id="homeFeaturedList"></div>
+
+      <div class="two-grid">
+        <div class="offer-banner offer-purple" id="superVideoBanner">
+          <span class="offer-badge">Rewarded Ad</span>
+          <div>
+            <h4>+30 Coins</h4>
+            <p>Watch full video ad</p>
+          </div>
+          <button class="offer-cta" type="button">Watch Now &gt;</button>
+        </div>
+        <div class="offer-banner offer-orange" id="doubleQuizBanner">
+          <span class="offer-badge">Ad-Gated Quiz</span>
+          <div>
+            <h4>2X Quiz</h4>
+            <p>Play &amp; double reward</p>
+          </div>
+          <button class="offer-cta" type="button">Play Quiz &gt;</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Offerwall Partners</h3>
+        <button id="allOffersBtn" type="button">All Offers</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" id="timewallCard">
+          <div class="mini-icon" style="background:#dbeafe; color:#1d4ed8;">TW</div>
+          <div>
+            <strong>TimeWall</strong>
+            <span>CPA Offers</span>
+          </div>
+        </div>
+        <div class="mini-card" id="cpxCard">
+          <div class="mini-icon" style="background:#dcfce7; color:#15803d;">CPX</div>
+          <div>
+            <strong>CPX Research</strong>
+            <span>Paid Surveys</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tasksScreen" class="screen hidden">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Complete rewarded tasks to earn coins</span>
+        </div>
+        <span class="coin-chip" id="adsCounterChip">0/15 Ads</span>
+      </div>
+      <div class="chips" id="taskChipsRow">
+        <button class="chip active" type="button" data-filter="all">All Tasks</button>
+        <button class="chip" type="button" data-filter="video">Video Ads</button>
+        <button class="chip" type="button" data-filter="cpa">App Installs (CPA)</button>
+        <button class="chip" type="button" data-filter="survey">Surveys</button>
+      </div>
+      <div class="task-list" id="allTasksList"></div>
+    </div>
+
+    <div id="quizScreen" class="screen hidden">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Quiz Arena</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Test knowledge &amp; win coins</span>
+        </div>
+        <span class="coin-chip" id="quizWalletChip">0 Coins</span>
+      </div>
+      <div id="quizGateCard" class="card" style="text-align:center; padding:22px 16px;">
+        <div style="font-size:2rem;">🧠</div>
+        <h3 style="font-size:1.05rem; font-weight:800; margin-top:6px;">Unlock 5-Question Quiz</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.45;">
+          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong>.
+        </p>
+        <button class="full-btn" id="unlockQuizBtn" type="button" style="margin-top:14px;">Watch 1 Ad to Start Quiz</button>
+      </div>
+      <div id="quizPlayCard" class="card quiz-box hidden">
+        <div class="q-header">
+          <span id="qStep">Q 1/5</span>
+          <span id="qClock">15s</span>
+          <span id="qHits">Correct: 0</span>
+        </div>
+        <div class="q-title" id="qPrompt">Question text</div>
+        <div class="q-opts" id="qChoices"></div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="pill-btn" style="flex:1;" id="btn5050" type="button">50-50 (1 Ad)</button>
+          <button class="action-btn" style="flex:1; padding:10px;" id="btnNextQ" type="button" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="walletScreen" class="screen hidden">
+      <div>
+        <h2 style="font-size:1.15rem; font-weight:800;">Your Balance</h2>
+        <span style="font-size:0.76rem; color:var(--muted);">Manage your ad &amp; task earnings</span>
+      </div>
+      <div class="wallet-hero">
+        <div>
+          <small>Your Coins</small>
+          <h2 id="walletCoins">0</h2>
+          <small id="inrEstimate">Est. Value: ₹0.00 (100 Coins = ₹1)</small>
+        </div>
+        <div style="font-size:1.8rem;">🪙</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800;">Withdrawal Method</h3>
+        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option (Min 500 Coins)</p>
+        <div class="method-grid">
+          <div class="method-card" data-payout="Google Play Gift Card">
+            <div class="method-badge" style="background:#dcfce7; color:#15803d;">GP</div>
+            <strong>Google Play</strong>
+            <span>Gift Voucher</span>
+          </div>
+          <div class="method-card" data-payout="UPI Transfer">
+            <div class="method-badge" style="background:#dbeafe; color:#1d4ed8;">UPI</div>
+            <strong>UPI Cash</strong>
+            <span>Instant Request</span>
+          </div>
+          <div class="method-card" data-payout="Paytm Wallet">
+            <div class="method-badge" style="background:#e0f2fe; color:#0369a1;">PTM</div>
+            <strong>Paytm</strong>
+            <span>Wallet Payout</span>
+          </div>
+          <div class="method-card" data-payout="Amazon Gift Card">
+            <div class="method-badge" style="background:#fef3c7; color:#b45309;">AMZ</div>
+            <strong>Amazon Pay</strong>
+            <span>E-Gift Card</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800; margin-bottom:8px;">Recent Activity</h3>
+        <div id="historyList" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--muted);">
+          No activity yet. Start a task or quiz!
+        </div>
+      </div>
+    </div>
+
+    <div id="profileScreen" class="screen hidden">
+      <div class="card" style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar-circle" id="profileAvatar" style="width:48px; height:48px; font-size:1.15rem;">A</div>
+        <div style="flex:1; min-width:0;">
+          <h3 id="profileName" style="font-size:1rem; font-weight:800;">Anant</h3>
+          <p id="profileSub" style="font-size:0.75rem; color:var(--muted);">Signed out • Guest Mode</p>
+        </div>
+        <button class="auth-btn" id="profileAuthBtn" type="button">Sign In</button>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <label style="font-size:0.8rem; font-weight:700;">Display Name</label>
+        <input class="input" id="nameInput" type="text" placeholder="Enter your name" />
+        <button class="full-btn" id="saveNameBtn" type="button">Save Name</button>
+      </div>
+      <div class="menu-list">
+        <div class="menu-row" id="profileReferRow">
+          <span>👥 Refer &amp; Earn (+100 Coins)</span>
+          <span>&gt;</span>
+        </div>
+        <div class="menu-row" id="resetProgressRow">
+          <span style="color:var(--red);">🔄 Reset Local Progress</span>
+          <span>&gt;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="homeScreen" type="button">
+      <span class="nav-ico">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-btn" data-screen="tasksScreen" type="button">
+      <span class="nav-ico">⚡</span><span>Tasks</span>
+    </button>
+    <button class="nav-btn" data-screen="quizScreen" type="button">
+      <span class="nav-ico">🧠</span><span>Quiz</span>
+    </button>
+    <button class="nav-btn" data-screen="walletScreen" type="button">
+      <span class="nav-ico">💰</span><span>Wallet</span>
+    </button>
+    <button class="nav-btn" data-screen="profileScreen" type="button">
+      <span class="nav-ico">👤</span><span>Profile</span>
+    </button>
+  </nav>
+
+  <div class="backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toastBox"></div>
+
+  <script type="module">
+    const STORAGE_KEY = "quizearn_state_v1";
+    const TASKS = [
+      { id: "v1", type: "video", badge: "AD", bg: "#ede9fe", fg: "#6d28d9", title: "Watch Rewarded Video", desc: "Watch full 3s preview ad", coins: 20, featured: true },
+      { id: "c1", type: "cpa", badge: "APP", bg: "#dbeafe", fg: "#1d4ed8", title: "TimeWall Partner Trial", desc: "Open partner offer & return", coins: 45, featured: true },
+      { id: "s1", type: "survey", badge: "SRV", bg: "#dcfce7", fg: "#15803d", title: "Quick Opinion Poll", desc: "Complete rewarded check", coins: 35, featured: true },
+      { id: "v2", type: "video", badge: "AD", bg: "#fef3c7", fg: "#d97706", title: "Bonus Ad Reel", desc: "Watch short rewarded ad", coins: 25, featured: false },
+      { id: "c2", type: "cpa", badge: "CPA", bg: "#fce7f3", fg: "#be185d", title: "Featured Game Offer", desc: "Check CPA offer details", coins: 50, featured: false }
+    ];
+    const QUIZ_BANK = [
+      { q: "Which planet is known as the Red Planet?", opts: ["Venus", "Mars", "Jupiter", "Saturn"], ans: 1 },
+      { q: "What is the chemical symbol for Water?", opts: ["O2", "CO2", "H2O", "NaCl"], ans: 2 },
+      { q: "How many bits are in 1 byte?", opts: ["4", "8", "16", "32"], ans: 1 },
+      { q: "Which gas do plants absorb during photosynthesis?", opts: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], ans: 2 },
+      { q: "What is 15 × 4?", opts: ["45", "50", "60", "75"], ans: 2 }
+    ];
+
+    let state = { name: "Anant", email: "", uid: "", signedIn: false, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
+    let currentFilter = "all";
+    let qIndex = 0, qCorrect = 0, qAnswered = false, qTimer = null, qSeconds = 15;
+    let firebaseAuth = null, firebaseDb = null, googleProvider = null, signInPopupFn = null, signInRedirectFn = null, signOutFn = null, setDocFn = null, docFn = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (_) {}
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: state.name, coins: state.coins, adsWatched: state.adsWatched, refAdsCount: state.refAdsCount, history: state.history
+        }));
+      } catch (_) {}
+    }
+
+    async function syncCloud() {
+      saveLocal();
+      if (firebaseAuth?.currentUser && firebaseDb && setDocFn && docFn) {
+        try {
+          await setDocFn(docFn(firebaseDb, "users", firebaseAuth.currentUser.uid), {
+            uid: firebaseAuth.currentUser.uid,
+            name: state.name || firebaseAuth.currentUser.displayName || "Anant",
+            email: firebaseAuth.currentUser.email || state.email || "",
+            coins: Number(state.coins) || 0,
+            adsWatched: Number(state.adsWatched) || 0,
+            refAdsCount: Number(state.refAdsCount) || 0,
+            history: state.history.slice(0, 15)
+          }, { merge: true });
+        } catch (_) {}
+      }
+    }
+
+    function addCoins(amount, label) {
+      state.coins = (Number(state.coins) || 0) + Number(amount);
+      state.history.unshift({ label, coins: amount, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      state.history = state.history.slice(0, 15);
+      renderAll();
+      syncCloud();
+      showToast(`+${amount} Coins added (${label})`);
+    }
+
+    function goTab(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.screen === screenId);
+      });
+    }
+
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("show");
+    }
+
+    function triggerRewardedAd(title, reward, kind, onComplete) {
+      if (state.adsWatched >= 15) return showToast("Daily 15 ad limit reached");
+      let elapsed = 0;
+      const total = 3;
+      openModal(`
+        <span style="font-size:0.72rem; font-weight:800; color:var(--primary);">REWARDED AD PREVIEW</span>
+        <h3 style="font-size:1rem; font-weight:800;">${title}</h3>
+        <p style="font-size:0.78rem; color:var(--muted);" id="adTimerText">Reward ready in ${total}s...</p>
+        <div class="bar-wrap"><div class="bar-fill" id="adBarFill"></div></div>
+        <button class="full-btn" id="claimAdBtn" type="button" disabled>Waiting (${total}s)</button>
+      `);
+      const iv = setInterval(() => {
+        elapsed++;
+        const rem = Math.max(0, total - elapsed);
+        const bar = document.getElementById("adBarFill");
+        const txt = document.getElementById("adTimerText");
+        const btn = document.getElementById("claimAdBtn");
+        if (!bar || !btn) { clearInterval(iv); return; }
+        bar.style.width = `${(elapsed / total) * 100}%`;
+        if (rem > 0) {
+          txt.textContent = `Reward ready in ${rem}s...`;
+          btn.textContent = `Waiting (${rem}s)`;
+        } else {
+          clearInterval(iv);
+          txt.textContent = `Ad completed! Tap below to claim +${reward} Coins.`;
+          btn.disabled = false;
+          btn.textContent = `Claim +${reward} Coins`;
+          btn.addEventListener("click", () => {
+            closeModal();
+            state.adsWatched += 1;
+            addCoins(reward, title);
+            if (kind === "ref") {
+              state.refAdsCount += 1;
+              if (state.refAdsCount >= 3) {
+                state.refAdsCount = 0;
+                addCoins(100, "Referral Milestone Bonus");
+              } else {
+                syncCloud();
+              }
+            }
+            if (typeof onComplete === "function") onComplete();
+          }, { once: true });
+        }
+      }, 1000);
+    }
+
+    function openReferralModal() {
+      openModal(`
+        <h3 style="font-size:1rem; font-weight:800;">Refer &amp; Earn</h3>
+        <p style="font-size:0.8rem; color:var(--muted); line-height:1.45;">
+          Complete 3 rewarded ads to unlock <strong>+100 Referral Bonus</strong>.<br/>
+          Progress: <strong>${state.refAdsCount}/3 Ads</strong>
+        </p>
+        <button class="full-btn" id="modalRefAdBtn" type="button">Watch Ad for Referral</button>
+        <button class="pill-btn" id="modalCloseBtn" type="button">Close</button>
+      `);
+      document.getElementById("modalRefAdBtn").addEventListener("click", () => {
+        closeModal();
+        triggerRewardedAd("Referral Progress Ad", 15, "ref");
+      });
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    }
+
+    function openPartnerInfo(title, desc) {
+      openModal(`
+        <h3 style="font-size:1rem; font-weight:800;">${title}</h3>
+        <p style="font-size:0.82rem; color:var(--muted); line-height:1.45;">${desc}</p>
+        <button class="full-btn" id="partnerClaimBtn" type="button">Claim Preview Reward (+25)</button>
+        <button class="pill-btn" id="partnerCloseBtn" type="button">Close</button>
+      `);
+      document.getElementById("partnerClaimBtn").addEventListener("click", () => {
+        closeModal();
+        triggerRewardedAd(title + " Bonus", 25, "cpa");
+      });
+      document.getElementById("partnerCloseBtn").addEventListener("click", closeModal);
+    }
+
+    function renderTasks() {
+      const makeHtml = (t) => `
+        <div class="task-item">
+          <div class="task-left">
+            <div class="task-logo" style="background:${t.bg}; color:${t.fg};">${t.badge}</div>
+            <div class="task-info">
+              <h4>${t.title}</h4>
+              <p>${t.desc}</p>
+              <span class="task-tag">${t.type.toUpperCase()}</span>
+            </div>
+          </div>
+          <div class="task-right">
+            <span class="coin-chip">+${t.coins}</span>
+            <button class="action-btn" type="button" data-task-id="${t.id}">Start</button>
+          </div>
+        </div>
+      `;
+      const feat = TASKS.filter(t => t.featured);
+      const filtered = currentFilter === "all" ? TASKS : TASKS.filter(t => t.type === currentFilter);
+      document.getElementById("homeFeaturedList").innerHTML = feat.map(makeHtml).join("");
+      document.getElementById("allTasksList").innerHTML = filtered.map(makeHtml).join("");
+      document.getElementById("adsCounterChip").textContent = `${state.adsWatched}/15 Ads`;
+
+      document.querySelectorAll("[data-task-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = TASKS.find(item => item.id === btn.dataset.taskId);
+          if (found) triggerRewardedAd(found.title, found.coins, found.type);
+        });
+      });
+    }
+
+    function startQuizRound() {
+      qIndex = 0; qCorrect = 0;
+      document.getElementById("quizGateCard").classList.add("hidden");
+      document.getElementById("quizPlayCard").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(qTimer);
+      qAnswered = false; qSeconds = 15;
+      const item = QUIZ_BANK[qIndex];
+      document.getElementById("qStep").textContent = `Q ${qIndex + 1}/${QUIZ_BANK.length}`;
+      document.getElementById("qClock").textContent = `${qSeconds}s`;
+      document.getElementById("qHits").textContent = `Correct: ${qCorrect}`;
+      document.getElementById("qPrompt").textContent = item.q;
+      const nextBtn = document.getElementById("btnNextQ");
+      nextBtn.disabled = true;
+      nextBtn.textContent = qIndex === QUIZ_BANK.length - 1 ? "Finish" : "Next";
+      document.getElementById("btn5050").disabled = false;
+
+      document.getElementById("qChoices").innerHTML = item.opts.map((opt, idx) =>
+        `<button class="q-opt" type="button" data-opt="${idx}">${opt}</button>`
+      ).join("");
+
+      document.querySelectorAll("[data-opt]").forEach(el => {
+        el.addEventListener("click", () => {
+          if (qAnswered) return;
+          qAnswered = true;
+          clearInterval(qTimer);
+          const idx = Number(el.dataset.opt);
+          const allOpts = document.querySelectorAll("[data-opt]");
+          if (idx === item.ans) {
+            el.classList.add("correct");
+            qCorrect++;
+            document.getElementById("qHits").textContent = `Correct: ${qCorrect}`;
+          } else {
+            el.classList.add("wrong");
+            if (allOpts[item.ans]) allOpts[item.ans].classList.add("correct");
+          }
+          nextBtn.disabled = false;
+        });
+      });
+
+      qTimer = setInterval(() => {
+        qSeconds--;
+        document.getElementById("qClock").textContent = `${Math.max(0, qSeconds)}s`;
+        if (qSeconds <= 0) {
+          clearInterval(qTimer);
+          if (!qAnswered) {
+            qAnswered = true;
+            const allOpts = document.querySelectorAll("[data-opt]");
+            if (allOpts[item.ans]) allOpts[item.ans].classList.add("correct");
+            nextBtn.disabled = false;
+          }
+        }
+      }, 1000);
+    }
+
+    function requestPayout(method) {
+      if (state.coins < 500) return showToast(`Need at least 500 Coins for ${method} (Current: ${state.coins})`);
+      openModal(`
+        <h3 style="font-size:1rem; font-weight:800;">Withdraw via ${method}</h3>
+        <p style="font-size:0.8rem; color:var(--muted);">Enter UPI ID / Email / Mobile:</p>
+        <input class="input" id="payoutDest" type="text" placeholder="e.g. anant@upi" />
+        <button class="full-btn" id="confirmPayoutBtn" type="button">Request 500 Coins (₹5)</button>
+        <button class="pill-btn" id="cancelPayoutBtn" type="button">Cancel</button>
+      `);
+      document.getElementById("cancelPayoutBtn").addEventListener("click", closeModal);
+      document.getElementById("confirmPayoutBtn").addEventListener("click", () => {
+        const dest = (document.getElementById("payoutDest").value || "").trim();
+        if (!dest) return showToast("Please enter payout details");
+        closeModal();
+        state.coins -= 500;
+        state.history.unshift({ label: `Payout (${method} → ${dest})`, coins: -500, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        renderAll();
+        syncCloud();
+        showToast("Payout request recorded!");
+      });
+    }
+
+    async function handleAuthClick() {
+      if (firebaseAuth?.currentUser && signOutFn) {
+        await signOutFn(firebaseAuth);
+        state.signedIn = false;
+        state.email = "";
+        renderAll();
+        showToast("Signed out");
+        return;
+      }
+      if (firebaseAuth && googleProvider && signInPopupFn) {
+        try {
+          showToast("Opening Google account chooser...");
+          await signInPopupFn(firebaseAuth, googleProvider);
+          return;
+        } catch (err) {
+          if ((err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") && signInRedirectFn) {
+            await signInRedirectFn(firebaseAuth, googleProvider);
+            return;
+          }
+          if (err?.code !== "auth/popup-closed-by-user") {
+            showToast("Auth note: " + (err?.code || "local account active"));
+          }
+        }
+      }
+      state.signedIn = !state.signedIn;
+      renderAll();
+      showToast(state.signedIn ? "Signed in as " + state.name : "Signed out (Guest)");
+    }
+
+    function renderAll() {
+      const initial = (state.name || "A").charAt(0).toUpperCase();
+      document.getElementById("avatarInitial").textContent = initial;
+      document.getElementById("profileAvatar").textContent = initial;
+      document.getElementById("greetName").textContent = `Hi, ${state.name}!`;
+      document.getElementById("profileName").textContent = state.name;
+      document.getElementById("nameInput").value = state.name;
+
+      const label = state.signedIn ? "Signed In" : "Google Sign-In";
+      ["headerAuthBtn", "profileAuthBtn"].forEach(id => {
+        const b = document.getElementById(id);
+        b.textContent = id === "profileAuthBtn" ? (state.signedIn ? "Sign Out" : "Sign In") : label;
+        b.classList.toggle("signed-in", state.signedIn);
+      });
+
+      document.getElementById("syncStatusLabel").textContent = `Available Coins • ${state.signedIn ? (state.email || "Google Account") : "Guest"}`;
+      document.getElementById("profileSub").textContent = state.signedIn ? `${state.email || "Google Linked"} • Active` : "Signed out • Guest Mode";
+      document.getElementById("homeCoins").textContent = state.coins;
+      document.getElementById("walletCoins").textContent = state.coins;
+      document.getElementById("quizWalletChip").textContent = `${state.coins} Coins`;
+      document.getElementById("inrEstimate").textContent = `Est. Value: ₹${(state.coins / 100).toFixed(2)} (100 Coins = ₹1)`;
+
+      const hList = document.getElementById("historyList");
+      hList.innerHTML = !state.history.length
+        ? "No activity yet. Start a task or quiz!"
+        : state.history.map(item => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+              <div><strong style="color:var(--text); display:block;">${item.label}</strong><small>${item.time}</small></div>
+              <span style="font-weight:800; color:${item.coins >= 0 ? "var(--green)" : "var(--red)"};">${item.coins >= 0 ? "+" : ""}${item.coins}</span>
+            </div>
+          `).join("");
+
+      renderTasks();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => goTab(btn.dataset.screen));
+      });
+      document.getElementById("headerAuthBtn").addEventListener("click", handleAuthClick);
+      document.getElementById("profileAuthBtn").addEventListener("click", handleAuthClick);
+      document.getElementById("giftBonusBtn").addEventListener("click", () => triggerRewardedAd("Daily Bonus Box", 20, "daily"));
+      document.getElementById("goWalletBtn").addEventListener("click", () => goTab("walletScreen"));
+      document.getElementById("referMiniCard").addEventListener("click", openReferralModal);
+      document.getElementById("profileReferRow").addEventListener("click", openReferralModal);
+      document.getElementById("spinMiniCard").addEventListener("click", () => triggerRewardedAd("Daily Win Spin", 25, "spin"));
+      document.getElementById("viewAllTasksBtn").addEventListener("click", () => goTab("tasksScreen"));
+      document.getElementById("allOffersBtn").addEventListener("click", () => goTab("tasksScreen"));
+      document.getElementById("superVideoBanner").addEventListener("click", () => triggerRewardedAd("Super Video Offer", 30, "video"));
+      document.getElementById("doubleQuizBanner").addEventListener("click", () => goTab("quizScreen"));
+      document.getElementById("timewallCard").addEventListener("click", () => openPartnerInfo("TimeWall CPA", "Complete partner app trials & surveys to earn verified coins."));
+      document.getElementById("cpxCard").addEventListener("click", () => openPartnerInfo("CPX Surveys", "Paid market research surveys. Coins credit upon completion."));
+
+      document.querySelectorAll("#taskChipsRow .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          currentFilter = chip.dataset.filter;
+          document.querySelectorAll("#taskChipsRow .chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          renderTasks();
+        });
+      });
+
+      document.getElementById("unlockQuizBtn").addEventListener("click", () => triggerRewardedAd("Quiz Entry Ad", 5, "quiz", startQuizRound));
+      document.getElementById("btn5050").addEventListener("click", () => {
+        if (qAnswered) return;
+        const item = QUIZ_BANK[qIndex];
+        triggerRewardedAd("50-50 Lifeline Ad", 0, "lifeline", () => {
+          let removed = 0;
+          document.querySelectorAll("[data-opt]").forEach((el, i) => {
+            if (i !== item.ans && removed < 2) { el.classList.add("removed"); removed++; }
+          });
+          document.getElementById("btn5050").disabled = true;
+        });
+      });
+
+      document.getElementById("btnNextQ").addEventListener("click", () => {
+        if (qIndex < QUIZ_BANK.length - 1) { qIndex++; renderQuestion(); }
+        else {
+          const earned = qCorrect * 10;
+          document.getElementById("quizPlayCard").classList.add("hidden");
+          document.getElementById("quizGateCard").classList.remove("hidden");
+          if (earned > 0) addCoins(earned, `Quiz Reward (${qCorrect}/5)`);
+          else showToast("Quiz complete! Try again for coins.");
+        }
+      });
+
+      document.querySelectorAll(".method-card").forEach(card => {
+        card.addEventListener("click", () => requestPayout(card.dataset.payout));
+      });
+
+      document.getElementById("saveNameBtn").addEventListener("click", () => {
+        const val = (document.getElementById("nameInput").value || "").trim();
+        if (!val) return showToast("Please enter a name");
+        state.name = val;
+        renderAll();
+        syncCloud();
+        showToast("Name saved!");
+      });
+
+      document.getElementById("resetProgressRow").addEventListener("click", () => {
+        state = { ...state, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
+        renderAll();
+        syncCloud();
+        showToast("Progress reset");
+      });
+
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+    }
+
+    async function initFirebaseBackground() {
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+        ]);
+        const app = initializeApp({
+          apiKey: "AIzaSyCzgC6emcJ5JzhhzrGPhuVDcO4Kc-h01z4",
+          authDomain: "quiz-earn-app-b432a.firebaseapp.com",
+          projectId: "quiz-earn-app-b432a",
+          storageBucket: "quiz-earn-app-b432a.firebasestorage.app",
+          messagingSenderId: "775364026179",
+          appId: "1:775364026179:web:a284c04d6f56a2f82359f6",
+          measurementId: "G-3PVGL51B5G"
+        });
+        firebaseAuth = authMod.getAuth(app);
+        firebaseDb = fsMod.getFirestore(app);
+        googleProvider = new authMod.GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+        signInPopupFn = authMod.signInWithPopup;
+        signInRedirectFn = authMod.signInWithRedirect;
+        signOutFn = authMod.signOut;
+        setDocFn = fsMod.setDoc;
+        docFn = fsMod.doc;
+
+        authMod.onAuthStateChanged(firebaseAuth, async (user) => {
+          if (user) {
+            state.uid = user.uid;
+            state.email = user.email || "";
+            state.name = user.displayName || state.name || "Anant";
+            state.signedIn = true;
+            try {
+              const snap = await fsMod.getDoc(fsMod.doc(firebaseDb, "users", user.uid));
+              if (snap.exists()) {
+                const d = snap.data();
+                state.coins = Math.max(Number(d.coins) || 0, Number(state.coins) || 0);
+                if (typeof d.adsWatched === "number") state.adsWatched = d.adsWatched;
+                if (typeof d.refAdsCount === "number") state.refAdsCount = d.refAdsCount;
+                if (Array.isArray(d.history) && d.history.length) state.history = d.history;
+              }
+            } catch (_) {}
+            renderAll();
+            syncCloud();
+          }
+        });
+      } catch (_) {}
+    }
+
+    loadLocal();
+    bindEvents();
+    renderAll();
+    initFirebaseBackground();
+  </script>
+</body>
+</html>
