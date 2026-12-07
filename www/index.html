@@ -38,8 +38,7 @@
       flex-direction: column;
       gap: 14px;
     }
-
-    /* Header */
+    .screen { display: flex; flex-direction: column; gap: 14px; }
     .top-header {
       display: flex;
       align-items: center;
@@ -91,8 +90,6 @@
       place-items: center;
       flex-shrink: 0;
     }
-
-    /* Cards */
     .card {
       background: var(--surface);
       border-radius: 16px;
@@ -134,8 +131,6 @@
       color: var(--text);
       cursor: pointer;
     }
-
-    /* Quick Action Grid */
     .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mini-card {
       background: var(--surface);
@@ -160,8 +155,6 @@
     }
     .mini-card strong { font-size: 0.85rem; display: block; }
     .mini-card span { font-size: 0.72rem; color: #d97706; font-weight: 700; }
-
-    /* Section Header */
     .sec-head {
       display: flex;
       justify-content: space-between;
@@ -177,8 +170,6 @@
       font-size: 0.78rem;
       cursor: pointer;
     }
-
-    /* Task Row */
     .task-list { display: flex; flex-direction: column; gap: 10px; }
     .task-item {
       background: var(--surface);
@@ -234,8 +225,6 @@
       cursor: pointer;
     }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    /* Offer Banners */
     .offer-banner {
       border-radius: 16px;
       padding: 15px;
@@ -270,8 +259,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-
-    /* Filter Chips */
     .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
     .chip {
       background: var(--surface);
@@ -285,8 +272,6 @@
       white-space: nowrap;
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Quiz */
     .quiz-box { display: flex; flex-direction: column; gap: 12px; }
     .q-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
     .q-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
@@ -306,8 +291,6 @@
     .q-opt.correct { background: #d1fae5; border-color: var(--green); color: #065f46; }
     .q-opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
     .q-opt.removed { visibility: hidden; }
-
-    /* Wallet */
     .wallet-hero {
       background: var(--primary-grad);
       color: #fff;
@@ -334,7 +317,7 @@
     }
     .method-card:active { border-color: var(--primary); }
     .method-badge {
-      width: 42px;
+      width: 44px;
       height: 30px;
       border-radius: 8px;
       display: grid;
@@ -344,8 +327,6 @@
     }
     .method-card strong { font-size: 0.82rem; }
     .method-card span { font-size: 0.7rem; color: var(--muted); }
-
-    /* Profile */
     .menu-list { display: flex; flex-direction: column; gap: 8px; }
     .menu-row {
       background: var(--surface);
@@ -379,8 +360,6 @@
       font-size: 0.88rem;
       cursor: pointer;
     }
-
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -409,8 +388,6 @@
     }
     .nav-btn.active { color: var(--primary); }
     .nav-ico { font-size: 1.1rem; }
-
-    /* Modal & Toast */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -458,13 +435,13 @@
 <body>
   <div class="shell">
     <!-- HOME SCREEN -->
-    <div id="homeScreen" class="screen" style="display:flex; flex-direction:column; gap:14px;">
+    <div id="homeScreen" class="screen">
       <div class="top-header">
         <div class="user-greet">
           <div class="avatar-circle" id="avatarInitial">A</div>
           <div>
             <h2 id="greetName">Hi, Anant!</h2>
-            <span id="adModeBadge">Firebase Cloud • Ready</span>
+            <span id="adModeBadge">App Ready • Local + Cloud Sync</span>
           </div>
         </div>
         <div class="header-actions">
@@ -515,7 +492,7 @@
             <h4>+30 Coins</h4>
             <p>Watch full video ad</p>
           </div>
-          <button class="offer-cta">Watch Now &gt;</button>
+          <button class="offer-cta" type="button">Watch Now &gt;</button>
         </div>
         <div class="offer-banner offer-orange" onclick="goTab('quizScreen')">
           <span class="offer-badge">Ad-Gated Quiz</span>
@@ -523,7 +500,7 @@
             <h4>2X Quiz</h4>
             <p>Play &amp; double reward</p>
           </div>
-          <button class="offer-cta">Play Quiz &gt;</button>
+          <button class="offer-cta" type="button">Play Quiz &gt;</button>
         </div>
       </div>
 
@@ -533,14 +510,14 @@
       </div>
 
       <div class="two-grid">
-        <div class="mini-card" onclick="openPartnerInfo('TimeWall CPA', 'Complete partner app trials & surveys to earn verified postback coins.')">
+        <div class="mini-card" onclick="openPartnerInfo('TimeWall CPA', 'Complete partner app trials & surveys to earn verified coins.')">
           <div class="mini-icon" style="background:#dbeafe; color:#1d4ed8;">TW</div>
           <div>
             <strong>TimeWall</strong>
             <span>CPA Offers</span>
           </div>
         </div>
-        <div class="mini-card" onclick="openPartnerInfo('CPX Surveys', 'Paid market research surveys. Coins credit upon advertiser confirmation.')">
+        <div class="mini-card" onclick="openPartnerInfo('CPX Surveys', 'Paid market research surveys. Coins credit upon completion.')">
           <div class="mini-icon" style="background:#dcfce7; color:#15803d;">CPX</div>
           <div>
             <strong>CPX Research</strong>
@@ -551,11 +528,11 @@
     </div>
 
     <!-- TASKS SCREEN -->
-    <div id="tasksScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+    <div id="tasksScreen" class="screen hidden">
       <div class="top-header">
         <div>
           <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
-          <span style="font-size:0.75rem; color:var(--muted);">100% Revenue-Backed Tasks (No Fake Follow Tasks)</span>
+          <span style="font-size:0.75rem; color:var(--muted);">Complete rewarded tasks to earn coins</span>
         </div>
         <span class="coin-chip" id="adsCounterChip">0/15 Ads</span>
       </div>
@@ -571,20 +548,20 @@
     </div>
 
     <!-- QUIZ SCREEN -->
-    <div id="quizScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+    <div id="quizScreen" class="screen hidden">
       <div class="top-header">
         <div>
           <h2 style="font-size:1.1rem; font-weight:800;">Quiz Arena</h2>
-          <span style="font-size:0.75rem; color:var(--muted);">Ad-Supported Knowledge Challenge</span>
+          <span style="font-size:0.75rem; color:var(--muted);">Test knowledge &amp; win coins</span>
         </div>
         <span class="coin-chip" id="quizWalletChip">0 Coins</span>
       </div>
 
       <div id="quizGateCard" class="card" style="text-align:center; padding:22px 16px;">
         <div style="font-size:2rem;">🧠</div>
-        <h3 style="font-size:1.05rem; font-weight:800;">Unlock 5-Question Quiz</h3>
+        <h3 style="font-size:1.05rem; font-weight:800; margin-top:6px;">Unlock 5-Question Quiz</h3>
         <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.45;">
-          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong> (or <strong>+100 Coins</strong> with 2X Ad Booster).
+          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong>.
         </p>
         <button class="full-btn" style="margin-top:14px;" onclick="unlockQuizWithAd()">Watch 1 Ad to Start Quiz</button>
       </div>
@@ -605,7 +582,7 @@
     </div>
 
     <!-- WALLET SCREEN -->
-    <div id="walletScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:13px;">
+    <div id="walletScreen" class="screen hidden">
       <div>
         <h2 style="font-size:1.15rem; font-weight:800;">Your Balance</h2>
         <span style="font-size:0.76rem; color:var(--muted);">Manage your ad &amp; task earnings</span>
@@ -622,6 +599,14 @@
 
       <div class="card">
         <h3 style="font-size:0.94rem; font-weight:800;">Withdrawal Method</h3>
-        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option</p>
+        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option (Min 500 Coins)</p>
         <div class="method-grid">
-          <div class="method-card" onclick="requestPayout('Google Play
+          <div class="method-card" onclick="requestPayout('Google Play Gift Card')">
+            <div class="method-badge" style="background:#dcfce7; color:#15803d;">GP</div>
+            <strong>Google Play</strong>
+            <span>Gift Voucher</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('UPI Transfer')">
+            <div class="method-badge" style="background:#dbeafe; color:#1d4ed8;">UPI</div>
+            <strong>UPI Cash</strong>
+            <span>Instant 
