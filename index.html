@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz & Earn</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef1f8;
+      --text: #141824;
+      --muted: #6b7280;
+      --primary: #635bff;
+      --primary-dark: #4b43e0;
+      --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #5b4bc4 100%);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .user-greet { display: flex; align-items: center; gap: 10px; }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .user-greet h2 { font-size: 1.02rem; font-weight: 700; }
+    .user-greet span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .gift-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #fef3c7;
+      color: #d97706;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .balance-banner {
+      background: linear-gradient(135deg, #eceafe 0%, #f6f5ff 100%);
+      border: 1px solid #dfdcfc;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bal-left { display: flex; align-items: center; gap: 12px; }
+    .coin-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #d97706;
+      font-size: 1.1rem;
+    }
+    .bal-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .bal-lbl { font-size: 0.78rem; color: var(--muted); }
+    .pill-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Quick Action Grid */
+    .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .mini-card strong { font-size: 0.85rem; display: block; }
+    .mini-card span { font-size: 0.72rem; color: #d97706; font-weight: 700; }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .sec-head h3 { font-size: 0.94rem; font-weight: 800; }
+    .sec-head button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Task Row */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+    .task-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .task-info { min-width: 0; }
+    .task-info h4 { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .task-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+    .task-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .coin-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #d97706;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Offer Banners */
+    .offer-banner {
+      border-radius: 16px;
+      padding: 15px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .offer-purple { background: linear-gradient(135deg, #7c73e6 0%, #a29bfe 100%); }
+    .offer-orange { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); }
+    .offer-badge {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.22);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .offer-banner h4 { font-size: 1.15rem; font-weight: 800; }
+    .offer-banner p { font-size: 0.74rem; opacity: 0.92; }
+    .offer-cta {
+      align-self: flex-start;
+      background: #fff;
+      color: #141824;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Quiz */
+    .quiz-box { display: flex; flex-direction: column; gap: 12px; }
+    .q-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .q-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+    .q-opts { display: flex; flex-direction: column; gap: 8px; }
+    .q-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .q-opt.correct { background: #d1fae5; border-color: var(--green); color: #065f46; }
+    .q-opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+    .q-opt.removed { visibility: hidden; }
+
+    /* Wallet */
+    .wallet-hero {
+      background: var(--primary-grad);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wallet-hero small { opacity: 0.85; font-size: 0.78rem; }
+    .wallet-hero h2 { font-size: 1.85rem; font-weight: 900; margin-top: 2px; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .method-card:active { border-color: var(--primary); }
+    .method-badge {
+      width: 42px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.72rem;
+    }
+    .method-card strong { font-size: 0.82rem; }
+    .method-card span { font-size: 0.7rem; color: var(--muted); }
+
+    /* Profile */
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row {
+      background: var(--surface);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .full-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-ico { font-size: 1.1rem; }
+
+    /* Modal & Toast */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 370px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bar-wrap { width: 100%; height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s linear; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141824;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HOME SCREEN -->
+    <div id="homeScreen" class="screen" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="top-header">
+        <div class="user-greet">
+          <div class="avatar-circle" id="avatarInitial">A</div>
+          <div>
+            <h2 id="greetName">Hi, Anant!</h2>
+            <span id="adModeBadge">AdMob Mode: Ready</span>
+          </div>
+        </div>
+        <button class="gift-btn" onclick="triggerRewardedAd('Daily Bonus Box', 20, 'daily')" title="Ad Bonus Box">🎁</button>
+      </div>
+
+      <div class="balance-banner">
+        <div class="bal-left">
+          <div class="coin-badge">★</div>
+          <div>
+            <div class="bal-num" id="homeCoins">0</div>
+            <div class="bal-lbl">Available Coins</div>
+          </div>
+        </div>
+        <button class="pill-btn" onclick="goTab('walletScreen')">Go to Wallet</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" onclick="openReferralModal()">
+          <div class="mini-icon" style="background:#ede9fe; color:#6d28d9;">👥</div>
+          <div>
+            <strong>Refer &amp; Earn</strong>
+            <span>+100 after 3 Ads</span>
+          </div>
+        </div>
+        <div class="mini-card" onclick="triggerRewardedAd('Daily Win Spin', 25, 'spin')">
+          <div class="mini-icon" style="background:#fef3c7; color:#d97706;">★</div>
+          <div>
+            <strong>Daily Ad Spin</strong>
+            <span>Watch Ad &amp; Win</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Featured Earning Tasks</h3>
+        <button onclick="goTab('tasksScreen')">View all &gt;</button>
+      </div>
+
+      <div class="task-list" id="homeFeaturedList"></div>
+
+      <div class="two-grid">
+        <div class="offer-banner offer-purple" onclick="triggerRewardedAd('Super Video Offer', 30, 'video')">
+          <span class="offer-badge">Rewarded Ad</span>
+          <div>
+            <h4>+30 Coins</h4>
+            <p>Watch full video ad</p>
+          </div>
+          <button class="offer-cta">Watch Now &gt;</button>
+        </div>
+        <div class="offer-banner offer-orange" onclick="goTab('quizScreen')">
+          <span class="offer-badge">Ad-Gated Quiz</span>
+          <div>
+            <h4>2X Quiz</h4>
+            <p>Play &amp; double reward</p>
+          </div>
+          <button class="offer-cta">Play Quiz &gt;</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Offerwall Partners</h3>
+        <button onclick="goTab('tasksScreen')">All Offers</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" onclick="openPartnerInfo('TimeWall CPA', 'Complete partner app trials & surveys to earn verified postback coins.')">
+          <div class="mini-icon" style="background:#dbeafe; color:#1d4ed8;">TW</div>
+          <div>
+            <strong>TimeWall</strong>
+            <span>CPA Offers</span>
+          </div>
+        </div>
+        <div class="mini-card" onclick="openPartnerInfo('CPX Surveys', 'Paid market research surveys. Coins credit upon advertiser confirmation.')">
+          <div class="mini-icon" style="background:#dcfce7; color:#15803d;">CPX</div>
+          <div>
+            <strong>CPX Research</strong>
+            <span>Paid Surveys</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS SCREEN -->
+    <div id="tasksScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">100% Revenue-Backed Tasks (No Fake Follow Tasks)</span>
+        </div>
+        <span class="coin-chip" id="adsCounterChip">0/15 Ads</span>
+      </div>
+
+      <div class="chips">
+        <button class="chip active" onclick="filterTasks('all', this)">All Tasks</button>
+        <button class="chip" onclick="filterTasks('video', this)">Video Ads</button>
+        <button class="chip" onclick="filterTasks('cpa', this)">App Installs (CPA)</button>
+        <button class="chip" onclick="filterTasks('survey', this)">Surveys</button>
+      </div>
+
+      <div class="task-list" id="allTasksList"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Quiz Arena</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Ad-Supported Knowledge Challenge</span>
+        </div>
+        <span class="coin-chip" id="quizWalletChip">0 Coins</span>
+      </div>
+
+      <div id="quizGateCard" class="card" style="text-align:center; padding:22px 16px;">
+        <div style="font-size:2rem;">🧠</div>
+        <h3 style="font-size:1.05rem; font-weight:800;">Unlock 5-Question Quiz</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.45;">
+          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong> (or <strong>+100 Coins</strong> with 2X Ad Booster).
+        </p>
+        <button class="full-btn" style="margin-top:14px;" onclick="unlockQuizWithAd()">Watch 1 Ad to Start Quiz</button>
+      </div>
+
+      <div id="quizPlayCard" class="card quiz-box hidden">
+        <div class="q-header">
+          <span id="qStep">Q 1/5</span>
+          <span id="qClock">15s</span>
+          <span id="qHits">Correct: 0</span>
+        </div>
+        <div class="q-title" id="qPrompt">Question text</div>
+        <div class="q-opts" id="qChoices"></div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="pill-btn" style="flex:1;" id="btn5050" onclick="useAd5050()">50-50 (1 Ad)</button>
+          <button class="action-btn" style="flex:1; padding:10px;" id="btnNextQ" onclick="advanceQuiz()" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLET SCREEN -->
+    <div id="walletScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:13px;">
+      <div>
+        <h2 style="font-size:1.15rem; font-weight:800;">Your Balance</h2>
+        <span style="font-size:0.76rem; color:var(--muted);">Manage your ad &amp; task earnings</span>
+      </div>
+
+      <div class="wallet-hero">
+        <div>
+          <small>Your Coins</small>
+          <h2 id="walletCoins">0</h2>
+          <small id="inrEstimate">Est. Value: ₹0.00 (100 Coins = ₹1)</small>
+        </div>
+        <div style="font-size:1.8rem;">🪙</div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800;">Withdrawal Method</h3>
+        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option</p>
+        <div class="method-grid">
+          <div class="method-card" onclick="requestPayout('Google Play Code', 1200)">
+            <div class="method-badge" style="background:#dcfce7; color:#15803d;">PLAY</div>
+            <strong>Google Play</strong>
+            <span>Min: 1,200</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('Amazon Pay Gift Card', 1200)">
+            <div class="method-badge" style="background:#fef3c7; color:#b45309;">AMZ</div>
+            <strong>Amazon Pay</strong>
+            <span>Min: 1,200</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('UPI Transfer', 6500)">
+            <div class="method-badge" style="background:#e0e7ff; color:#3730a3;">UPI</div>
+            <strong>UPI</strong>
+            <span>Min: 6,500</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('PhonePe Gift Card', 1200)">
+            <div class="method-badge" style="background:#f3e8ff; color:#6b21a8;">Pe</div>
+            <strong>PhonePe Card</strong>
+            <span>Min: 1,200</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('Flipkart Voucher', 6000)">
+            <div class="method-badge" style="background:#dbeafe; color:#1d4ed8;">FK</div>
+            <strong>Flipkart</strong>
+            <span>Min: 6,000</span>
+          </div>
+          <div class="method-card" onclick="requestPayout('BGMI UC Code', 1800)">
+            <div class="method-badge" style="background:#fee2e2; color:#b91c1c;">UC</div>
+            <strong>BGMI UC Code</strong>
+            <span>Min: 1,800</span>
+          </div>
+        </div>
+        <p style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:10px;">Processing time: 24–48 hours after verification</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.9rem; font-weight:800; margin-bottom:8px;">Earnings &amp; Withdrawal History</h3>
+        <div id="historyBox" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div id="profileScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card" style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar-circle" style="width:48px; height:48px; font-size:1.15rem;">A</div>
+        <div style="flex:1;">
+          <h3 style="font-size:1rem; font-weight:800;">Anant Verma</h3>
+          <p style="font-size:0.76rem; color:var(--muted);">Publisher ID Ready • India (IN)</p>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-row" onclick="showToast('Anti-fraud: Max 15 rewarded ads/day, 30s cooldown')">
+          <span>🛡️ Policy &amp; Anti-Fraud Rules</span>
+          <span>&gt;</span>
+        </div>
+        <div class="menu-row" onclick="goTab('walletScreen')">
+          <span>🕒 View Earnings History</span>
+          <span>&gt;</span>
+        </div>
+        <div class="menu-row" onclick="openReferralModal()">
+          <span>🎁 Invite Friends (Verified Ad Referral)</span>
+          <span>&gt;</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+        <h4 style="font-size:0.88rem; font-weight:800;">Report a Problem</h4>
+        <input class="input" id="repSub" placeholder="Subject (e.g., Rewarded ad didn't credit)" />
+        <input class="input" id="repDesc" placeholder="Describe the issue..." />
+        <button class="full-btn" onclick="submitIssue()">Submit Report</button>
+      </div>
+
+      <button class="pill-btn" style="width:100%; color:var(--red);" onclick="resetAllData()">Reset Local Demo Data</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="homeScreen" onclick="goTab('homeScreen')"><span class="nav-ico">🏠</span>Home</button>
+    <button class="nav-btn" data-screen="tasksScreen" onclick="goTab('tasksScreen')"><span class="nav-ico">📋</span>Tasks</button>
+    <button class="nav-btn" data-screen="quizScreen" onclick="goTab('quizScreen')"><span class="nav-ico">💡</span>Quiz</button>
+    <button class="nav-btn" data-screen="walletScreen" onclick="goTab('walletScreen')"><span class="nav-ico">👛</span>Wallet</button>
+    <button class="nav-btn" data-screen="profileScreen" onclick="goTab('profileScreen')"><span class="nav-ico">👤</span>Profile</button>
+  </nav>
+
+  <!-- REWARDED AD / PARTNER MODAL -->
+  <div class="backdrop" id="adBackdrop">
+    <div class="modal">
+      <span style="font-size:0.7rem; font-weight:800; color:var(--primary); letter-spacing:0.8px; text-transform:uppercase;" id="modalTag">REWARDED VIDEO AD</span>
+      <h3 id="modalHeading" style="font-size:1.08rem; font-weight:800;">Loading Ad...</h3>
+      <p id="modalBody" style="font-size:0.8rem; color:var(--muted); line-height:1.4;">Watch until completion to credit coins.</p>
+      <div class="bar-wrap" id="modalBarWrap"><div class="bar-fill" id="modalBarFill"></div></div>
+      <strong id="modalTimerText" style="color:var(--primary); font-size:0.9rem;">5s</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="pill-btn" style="flex:1;" id="modalCancelBtn" onclick="abortModal()">Close</button>
+        <button class="action-btn hidden" style="flex:1; padding:10px;" id="modalConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ADMOB CONFIGURATION (Replace with your real AdMob IDs before publishing)
+    // =========================================================================
+    const ADMOB_REWARDED_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"; // Official Google Test Rewarded ID
+    const IS_TESTING = true;
+
+    const TASKS = [
+      { id: "vid1", cat: "video", title: "Watch Rewarded Video #1", desc: "Full 15-30s AdMob video impression", reward: 15, logo: "▶", bg: "#fee2e2", fg: "#dc2626", tag: "AdMob Revenue" },
+      { id: "vid2", cat: "video", title: "Watch Mega Ad Bonus", desc: "High-eCPM rewarded video slot", reward: 25, logo: "★", bg: "#fef3c7", fg: "#d97706", tag: "AdMob Revenue" },
+      { id: "cpa1", cat: "cpa", title: "Install & Register: THRYL App", desc: "Install via partner link & open for 60s", reward: 100, logo: "TH", bg: "#ede9fe", fg: "#6d28d9", tag: "CPA Postback" },
+      { id: "cpa2", cat: "cpa", title: "Install FixMyScore App", desc: "New user signup + Play Store verification", reward: 70, logo: "FM", bg: "#dbeafe", fg: "#1d4ed8", tag: "CPA Postback" },
+      { id: "cpa3", cat: "cpa", title: "Ring Instant Credit Check", desc: "Complete KYC check via offerwall", reward: 200, logo: "RG", bg: "#e0f2fe", fg: "#0369a1", tag: "High CPA" },
+      { id: "srv1", cat: "survey", title: "CPX Market Research Survey", desc: "3-min consumer profile survey", reward: 60, logo: "SV", bg: "#dcfce7", fg: "#15803d", tag: "Survey Payout" }
+    ];
+
+    const QUIZ_BANK = [
+      { q: "Which Indian city is known as the Silicon Valley of India?", opts: ["Hyderabad", "Bengaluru", "Pune", "Chennai"], ans: 1 },
+      { q: "What is the SI unit of electric resistance?", opts: ["Volt", "Ampere", "Ohm", "Watt"], ans: 2 },
+      { q: "Which protocol secures HTTPS web traffic?", opts: ["TLS/SSL", "FTP", "POP3", "ARP"], ans: 0 },
+      { q: "Who won the FIFA World Cup 2022 Golden Boot?", opts: ["Lionel Messi", "Kylian Mbappé", "Julian Alvarez", "Olivier Giroud"], ans: 1 },
+      { q: "Which gas makes up ~78% of Earth's atmosphere?", opts: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], ans: 2 }
+    ];
+
+    const STORE_KEY = "quiz_earn_cap_v1";
+    const MAX_ADS_PER_DAY = 15;
+    const AD_COOLDOWN_SEC = 30;
+
+    let db = loadDB();
+    let currentFilter = "all";
+    let simTimer = null;
+    let quizUnlocked = false;
+    let qIdx = 0;
+    let qScore = 0;
+    let qSec = 15;
+    let qTimer = null;
+    let qLocked = false;
+    let used5050 = false;
+
+    function defaultDB() {
+      return {
+        coins: 50,
+        adsToday: 0,
+        dayStr: new Date().toISOString().slice(0, 10),
+        lastAdTs: 0,
+        completedCpa: [],
+        history: [{ title: "Welcome Starter Bonus", delta: 50, time: "Today" }]
+      };
+    }
+
+    function loadDB() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (!parsed) return defaultDB();
+        const today = new Date().toISOString().slice(0, 10);
+        if (parsed.dayStr !== today) {
+          parsed.dayStr = today;
+          parsed.adsToday = 0;
+        }
+        return { ...defaultDB(), ...parsed };
+      } catch {
+        return defaultDB();
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      syncUI();
+    }
+
+    function creditCoins(amount, label) {
+      db.coins = Math.max(0, db.coins + amount);
+      db.history.unshift({
+        title: label,
+        delta: amount,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (db.history.length > 30) db.history.pop();
+      saveDB();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._id);
+      showToast._id = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function goTab(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+      document.getElementById(screenId).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.screen === screenId);
+      });
+      syncUI();
+    }
+
+    // =========================================================================
+    // NATIVE CAPACITOR ADMOB BRIDGE + BROWSER FALLBACK
+    // =========================================================================
+    function getCapacitorAdMob() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob
+        ? window.Capacitor.Plugins.AdMob
+        : null;
+    }
+
+    async function initAdMobIfNative() {
+      const AdMob = getCapacitorAdMob();
+      if (!AdMob) {
+        document.getElementById("adModeBadge").textContent = "Browser Preview • AdMob Hooked";
+        return;
+      }
+      try {
+        await AdMob.initialize({ initializeForTesting: IS_TESTING });
+        document.getElementById("adModeBadge").textContent = "Native AdMob SDK Active";
+      } catch (e) {
+        document.getElementById("adModeBadge").textContent = "AdMob Init Pending";
+      }
+    }
+
+    async function triggerRewardedAd(label, coinReward, mode, onSuccessCallback) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (db.dayStr !== today) {
+        db.dayStr = today;
+        db.adsToday = 0;
+      }
+      if (db.adsToday >= MAX_ADS_PER_DAY) {
+        showToast("Daily ad limit (15/15) reached!");
+        return;
+      }
+      const waitLeft = Math.ceil((AD_COOLDOWN_SEC * 1000 - (Date.now() - db.lastAdTs)) / 1000);
+      if (mode !== "quiz_gate" && mode !== "lifeline" && waitLeft > 0) {
+        showToast(`Anti-fraud cooldown: wait ${waitLeft}s`);
+        return;
+      }
+
+      const AdMob = getCapacitorAdMob();
+      if (AdMob) {
+        // Real Native Android AdMob Rewarded Flow
+        try {
+          showToast("Loading AdMob video...");
+          let earned = false;
+          const rewardListener = await AdMob.addListener("onRewardedVideoAdReward", () => {
+            earned = true;
+          });
+          await AdMob.prepareRewardVideoAd({
+            adId: ADMOB_REWARDED_UNIT_ID,
+            isTesting: IS_TESTING
+          });
+          await AdMob.showRewardVideoAd();
+          await rewardListener.remove();
+
+          if (earned) {
+            db.adsToday++;
+            db.lastAdTs = Date.now();
+            if (coinReward > 0) creditCoins(coinReward, label);
+            else saveDB();
+            showToast(coinReward > 0 ? `+${coinReward} Coins credited!` : "Reward unlocked!");
+            if (onSuccessCallback) onSuccessCallback();
+          } else {
+            showToast("Ad closed before completion — no coins");
+          }
+        } catch (err) {
+          showToast("Ad not ready yet, try again in a moment");
+        }
+        return;
+      }
+
+      // Browser Preview Simulation (when opened outside Android APK)
+      openSimulatedAdModal(label, coinReward, onSuccessCallback);
+    }
+
+    function openSimulatedAdModal(label, coinReward, onSuccessCallback) {
+      clearInterval(simTimer);
+      const modal = document.getElementById("adBackdrop");
+      document.getElementById("modalTag").textContent = "ADMOB REWARDED VIDEO (PREVIEW)";
+      document.getElementById("modalHeading").textContent = label;
+      document.getElementById("modalBody").textContent = "Watch full video ad to generate publisher revenue & unlock coins.";
+      document.getElementById("modalBarWrap").classList.remove("hidden");
+      document.getElementById("modalConfirmBtn").classList.add("hidden");
+      document.getElementById("modalCancelBtn").textContent = "Close Early (No Coins)";
+
+      let left = 5;
+      document.getElementById("modalBarFill").style.width = "0%";
+      document.getElementById("modalTimerText").textContent = `${left}s remaining`;
+      modal.classList.add("show");
+
+      simTimer = setInterval(() => {
+        left--;
+        document.getElementById("modalBarFill").style.width = `${((5 - left) / 5) * 100}%`;
+        document.getElementById("modalTimerText").textContent = left > 0 ? `${left}s remaining` : "Verified!";
+        if (left <= 0) {
+          clearInterval(simTimer);
+          modal.classList.remove("show");
+          db.adsToday++;
+          db.lastAdTs = Date.now();
+          if (coinReward > 0) creditCoins(coinReward, label);
+          else saveDB();
+          showToast(coinReward > 0 ? `+${coinReward} Coins credited!` : "Unlocked!");
+          if (onSuccessCallback) onSuccessCallback();
+        }
+      }, 1000);
+    }
+
+    function abortModal() {
+      clearInterval(simTimer);
+      document.getElementById("adBackdrop").classList.remove("show");
+    }
+
+    // CPA / Survey Task Handler
+    function handleTaskClick(taskId) {
+      const t = TASKS.find(x => x.id === taskId);
+      if (!t) return;
+      if (t.cat === "video") {
+        triggerRewardedAd(t.title, t.reward, "video");
+        return;
+      }
+      if (db.completedCpa.includes(t.id)) {
+        showToast("Offer already claimed!");
+        return;
+      }
+      const modal = document.getElementById("adBackdrop");
+      document.getElementById("modalTag").textContent = t.tag;
+      document.getElementById("modalHeading").textContent = t.title;
+      document.getElementById("modalBody").textContent = `${t.desc}. In production, your CPA partner postback URL verifies completion before crediting +${t.reward} coins.`;
+      document.getElementById("modalBarWrap").classList.add("hidden");
+      document.getElementById("modalTimerText").textContent = `Payout: +${t.reward} Coins`;
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+      confirmBtn.textContent = "Simulate Postback";
+      confirmBtn.classList.remove("hidden");
+      document.getElementById("modalCancelBtn").textContent = "Cancel";
+      confirmBtn.onclick = () => {
+        modal.classList.remove("show");
+        db.completedCpa.push(t.id);
+        creditCoins(t.reward, `CPA Verified: ${t.title}`);
+        showToast(`+${t.reward} Coins added via CPA postback!`);
+      };
+      modal.classList.add("show");
+    }
+
+    function openPartnerInfo(name, desc) {
+      const modal = document.getElementById("adBackdrop");
+      document.getElementById("modalTag").textContent = "OFFERWALL PARTNER";
+      document.getElementById("modalHeading").textContent = name;
+      document.getElementById("modalBody").textContent = desc;
+      document.getElementById("modalBarWrap").classList.add("hidden");
+      document.getElementById("modalTimerText").textContent = "Connect your Offerwall API Key in production";
+      document.getElementById("modalConfirmBtn").classList.add("hidden");
+      document.getElementById("modalCancelBtn").textContent = "Got It";
+      modal.classList.add("show");
+    }
+
+    function openReferralModal() {
+      openPartnerInfo("Verified Refer & Earn", "Share code ANANT7. You earn +100 Coins ONLY after your invited friend watches at least 3 Rewarded Video Ads (protects your profit margin).");
+    }
+
+    // Quiz Flow (Ad-Gated)
+    function unlockQuizWithAd() {
+      triggerRewardedAd("Quiz Entry Pass", 0, "quiz_gate", () => {
+        quizUnlocked = true;
+        qIdx = 0;
+        qScore = 0;
+        used5050 = false;
+        document.getElementById("quizGateCard").classList.add("hidden");
+        document.getElementById("quizPlayCard").classList.remove("hidden");
+        renderQuizQuestion();
+      });
+    }
+
+    function renderQuizQuestion() {
+      clearInterval(qTimer);
+      qLocked = false;
+      qSec = 15;
+      document.getElementById("btnNextQ").disabled = true;
+
+      if (qIdx >= QUIZ_BANK.length) {
+        const baseWin = qScore * 10;
+        creditCoins(baseWin, `Quiz Completed (${qScore}/${QUIZ_BANK.length})`);
+        quizUnlocked = false;
+        document.getElementById("quizPlayCard").classList.add("hidden");
+        document.getElementById("quizGateCard").classList.remove("hidden");
+        showToast(`Quiz finished! Earned +${baseWin} Coins`);
+        return;
+      }
+
+      const item = QUIZ_BANK[qIdx];
+      document.getElementById("qStep").textContent = `Q ${qIdx + 1}/${QUIZ_BANK.length}`;
+      document.getElementById("qClock").textContent = `${qSec}s`;
+      document.getElementById("qHits").textContent = `Correct: ${qScore}`;
+      document.getElementById("qPrompt").textContent = item.q;
+      document.getElementById("btn5050").disabled = used5050;
+
+      const box = document.getElementById("qChoices");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "q-opt";
+        b.textContent = opt;
+        b.dataset.i = i;
+        b.onclick = () => pickOption(i, b);
+        box.appendChild(b);
+      });
+
+      qTimer = setInterval(() => {
+        qSec--;
+        document.getElementById("qClock").textContent = `${qSec}s`;
+        if (qSec <= 0) {
+          clearInterval(qTimer);
+          qLocked = true;
+          highlightAnswer(item.ans);
+          document.getElementById("btnNextQ").disabled = false;
+        }
+      }, 1000);
+    }
+
+    function highlightAnswer(correctIdx) {
+      document.querySelectorAll(".q-opt").forEach(btn => {
+        btn.disabled = true;
+        if (Number(btn.dataset.i) === correctIdx) btn.classList.add("correct");
+      });
+    }
+
+    function pickOption(idx, el) {
+      if (qLocked) return;
+      qLocked = true;
+      clearInterval(qTimer);
+      const item = QUIZ_BANK[qIdx];
+      highlightAnswer(item.ans);
+      if (idx === item.ans) {
+        qScore++;
+        showToast("Correct! +10 Coins on finish");
+      } else {
+        el.classList.add("wrong");
+        showToast("Wrong answer");
+      }
+      document.getElementById("qHits").textContent = `Correct: ${qScore}`;
+      document.getElementById("btnNextQ").disabled = false;
+    }
+
+    function advanceQuiz() {
+      qIdx++;
+      renderQuizQuestion();
+    }
+
+    function useAd5050() {
+      if (used5050 || qLocked) return;
+      triggerRewardedAd("50-50 Lifeline", 0, "lifeline", () => {
+        const item = QUIZ_BANK[qIdx];
+        const wrong = [...document.querySelectorAll(".q-opt")].filter(b => Number(b.dataset.i) !== item.ans);
+        wrong.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => {
+          b.classList.add("removed");
+          b.disabled = true;
+        });
+        used5050 = true;
+        document.getElementById("btn5050").disabled = true;
+      });
+    }
+
+    // Wallet & Profile
+    function requestPayout(method, minCoins) {
+      if (db.coins < minCoins) {
+        showToast(`Need ${minCoins} Coins for ${method}`);
+        return;
+      }
+      creditCoins(-minCoins, `Redeem Request: ${method}`);
+      showToast(`${method} request submitted!`);
+    }
+
+    function submitIssue() {
+      const s = document.getElementById("repSub").value.trim();
+      if (!s) {
+        showToast("Please enter a subject");
+        return;
+      }
+      document.getElementById("repSub").value = "";
+      document.getElementById("repDesc").value = "";
+      showToast("Support ticket logged!");
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORE_KEY);
+      db = defaultDB();
+      saveDB();
+      showToast("Demo data reset");
+    }
+
+    function filterTasks(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderTaskLists();
+    }
+
+    function renderTaskCard(t) {
+      const done = db.completedCpa.includes(t.id);
+      return `
+        <div class="task-item">
+          <div class="task-left">
+            <div class="task-logo" style="background:${t.bg}; color:${t.fg};">${t.logo}</div>
+            <div class="task-info">
+              <h4>${t.title}</h4>
+              <p>${t.desc}</p>
+              <span class="task-tag">${t.tag}</span>
+            </div>
+          </div>
+          <div class="task-right">
+            <span class="coin-chip">+${t.reward}</span>
+            <button class="action-btn" ${done ? "disabled" : ""} onclick="handleTaskClick('${t.id}')">
+              ${done ? "Done" : t.cat === "video" ? "Watch" : "Start"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskLists() {
+      document.getElementById("homeFeaturedList").innerHTML = TASKS.slice(0, 3).map(renderTaskCard).join("");
+      const filtered = currentFilter === "all" ? TASKS : TASKS.filter(t => t.cat === currentFilter);
+      document.getElementById("allTasksList").innerHTML = filtered.map(renderTaskCard).join("");
+    }
+
+    function syncUI() {
+      document.getElementById("homeCoins").textContent = db.coins;
+      document.getElementById("walletCoins").textContent = db.coins;
+      document.getElementById("quizWalletChip").textContent = `${db.coins} Coins`;
+      document.getElementById("inrEstimate").textContent = `Est. Value: ₹${(db.coins / 100).toFixed(2)} (100 Coins = ₹1)`;
+      document.getElementById("adsCounterChip").textContent = `${db.adsToday}/${MAX_ADS_PER_DAY} Ads`;
+
+      document.getElementById("historyBox").innerHTML = db.history.map(h => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-soft); padding:9px 11px; border-radius:10px; font-size:0.78rem;">
+          <div>
+            <strong style="display:block;">${h.title}</strong>
+            <span style="color:var(--muted); font-size:0.68rem;">${h.time}</span>
+          </div>
+          <strong style="color:${h.delta >= 0 ? "var(--green)" : "var(--red)"};">${h.delta >= 0 ? "+" : ""}${h.delta}</strong>
+        </div>
+      `).join("");
+
+      renderTaskLists();
+    }
+
+    initAdMobIfNative();
+    syncUI();
+  </script>
+</body>
+</html>
