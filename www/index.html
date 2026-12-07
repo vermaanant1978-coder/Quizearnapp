@@ -112,7 +112,7 @@
           <div class="avatar-circle" id="avatarInitial">A</div>
           <div>
             <h2 id="greetName">Hi, Anant!</h2>
-            <span id="adModeBadge">App Ready • Interactive Mode</span>
+            <span id="adModeBadge">Firebase Cloud • Ready</span>
           </div>
         </div>
         <div class="header-actions">
@@ -309,7 +309,7 @@
         <div class="avatar-circle" id="profileAvatar" style="width:48px; height:48px; font-size:1.15rem;">A</div>
         <div style="flex:1; min-width:0;">
           <h3 id="profileName" style="font-size:1rem; font-weight:800;">Anant</h3>
-          <p id="profileSub" style="font-size:0.75rem; color:var(--muted);">Signed out • Local Storage Active</p>
+          <p id="profileSub" style="font-size:0.75rem; color:var(--muted);">Signed out • Guest Mode</p>
         </div>
         <button class="auth-btn" id="profileAuthBtn" onclick="toggleGoogleAuth()">Sign In</button>
       </div>
@@ -321,7 +321,7 @@
       </div>
 
       <div class="menu-list">
-        <div class="class="menu-row" onclick="openReferralModal()">
+        <div class="menu-row" onclick="openReferralModal()">
           <span>👥 Refer &amp; Earn (+100 Coins)</span>
           <span>&gt;</span>
         </div>
@@ -365,7 +365,42 @@
   <!-- TOAST -->
   <div class="toast" id="toastBox"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzgC6emcJ5JzhhzrGPhuVDcO4Kc-h01z4",
+      authDomain: "quiz-earn-app-b432a.firebaseapp.com",
+      projectId: "quiz-earn-app-b432a",
+      storageBucket: "quiz-earn-app-b432a.firebasestorage.app",
+      messagingSenderId: "775364026179",
+      appId: "1:775364026179:web:a284c04d6f56a2f82359f6",
+      measurementId: "G-3PVGL51B5G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
     const STORAGE_KEY = "quizearn_state_v1";
     const TASKS = [
       { id: "v1", type: "video", badge: "AD", bg: "#ede9fe", fg: "#6d28d9", title: "Watch Rewarded Video", desc: "Watch full 4s preview ad", coins: 20, featured: true },
@@ -383,7 +418,18 @@
       { q: "What is 15 × 4?", opts: ["45", "50", "60", "75"], ans: 2 }
     ];
 
-    let state = { name: "Anant", signedIn: false, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
+    let state = {
+      name: "Anant",
+      email: "",
+      uid: "",
+      signedIn: false,
+      coins: 0,
+      adsWatched: 0,
+      refAdsCount: 0,
+      history: []
+    };
+
+    let unsubUserDoc = null;
     let currentFilter = "all";
     let qIndex = 0;
     let qCorrect = 0;
@@ -391,15 +437,46 @@
     let qTimer = null;
     let qSeconds = 15;
 
-    function loadState() {
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
       } catch (e) {}
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: state.name,
+          coins: state.coins,
+          adsWatched: state.adsWatched,
+          refAdsCount: state.refAdsCount,
+          history: state.history
+        }));
+      } catch (e) {}
+    }
+
+    async function syncToFirestore() {
+      saveLocalState();
+      if (!auth.currentUser) return;
+      try {
+        const ref = doc(db, "users", auth.currentUser.uid);
+        await setDoc(ref, {
+          uid: auth.currentUser.uid,
+          name: state.name || auth.currentUser.displayName || "Anant",
+          email: auth.currentUser.email || state.email || "",
+          coins: Number(state.coins) || 0,
+          adsWatched: Number(state.adsWatched) || 0,
+          refAdsCount: Number(state.refAdsCount) || 0,
+          history: Array.isArray(state.history) ? state.history.slice(0, 15) : [],
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        console.error("Firestore sync error:", err);
+      }
     }
 
     function showToast(msg) {
@@ -407,47 +484,166 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function addCoins(amount, label) {
-      state.coins += amount;
-      state.history.unshift({ label, coins: amount, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      state.coins = (Number(state.coins) || 0) + Number(amount);
+      state.history.unshift({
+        label,
+        coins: amount,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
       state.history = state.history.slice(0, 15);
-      saveState();
       renderAll();
+      syncToFirestore();
       showToast(`+${amount} Coins added (${label})`);
     }
 
     function goTab(screenId) {
       document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
       document.getElementById(screenId).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b => b.classList.remove("active"));
       const navBtn = document.getElementById("nav-" + screenId);
       if (navBtn) navBtn.classList.add("active");
     }
 
-    function toggleGoogleAuth() {
-      state.signedIn = !state.signedIn;
-      if (state.signedIn && (!state.name || state.name === "Guest")) state.name = "Anant";
-      saveState();
-      renderAll();
-      showToast(state.signedIn ? "Signed in as " + state.name : "Signed out (Guest mode)");
+    async function toggleGoogleAuth() {
+      if (auth.currentUser) {
+        try {
+          await signOut(auth);
+          showToast("Signed out");
+        } catch (err) {
+          showToast("Sign out failed");
+        }
+        return;
+      }
+
+      try {
+        showToast("Opening Google account chooser...");
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/cancelled-popup-request"
+        ) {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirErr) {
+            showToast("Google Sign-In error: " + (redirErr?.message || code));
+          }
+        } else if (code !== "auth/popup-closed-by-user") {
+          showToast("Google Sign-In error: " + (err?.message || code));
+        }
+      }
     }
+
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
+
+      if (user) {
+        const localCoinsBeforeLogin = Number(state.coins) || 0;
+        const userRef = doc(db, "users", user.uid);
+        try {
+          const snap = await getDoc(userRef);
+          const googleName = user.displayName || (user.email ? user.email.split("@")[0] : "Anant");
+          if (snap.exists()) {
+            const data = snap.data();
+            const cloudCoins = Number(data.coins) || 0;
+            const mergedCoins = Math.max(cloudCoins, localCoinsBeforeLogin);
+            state = {
+              ...state,
+              uid: user.uid,
+              email: user.email || "",
+              name: data.name || googleName,
+              signedIn: true,
+              coins: mergedCoins,
+              adsWatched: Number(data.adsWatched) || state.adsWatched || 0,
+              refAdsCount: Number(data.refAdsCount) || state.refAdsCount || 0,
+              history: Array.isArray(data.history) && data.history.length ? data.history : state.history
+            };
+            await setDoc(userRef, {
+              uid: user.uid,
+              email: user.email || "",
+              name: state.name,
+              coins: state.coins,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } else {
+            state = {
+              ...state,
+              uid: user.uid,
+              email: user.email || "",
+              name: googleName,
+              signedIn: true
+            };
+            await setDoc(userRef, {
+              uid: user.uid,
+              name: state.name,
+              email: state.email,
+              coins: state.coins,
+              adsWatched: state.adsWatched,
+              refAdsCount: state.refAdsCount,
+              history: state.history,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+
+          unsubUserDoc = onSnapshot(userRef, (docSnap) => {
+            if (!docSnap.exists()) return;
+            const d = docSnap.data();
+            if (typeof d.coins === "number") state.coins = d.coins;
+            if (typeof d.adsWatched === "number") state.adsWatched = d.adsWatched;
+            if (typeof d.refAdsCount === "number") state.refAdsCount = d.refAdsCount;
+            if (d.name) state.name = d.name;
+            if (Array.isArray(d.history)) state.history = d.history;
+            saveLocalState();
+            renderAll();
+          });
+        } catch (err) {
+          console.error("Auth profile sync error:", err);
+          state.uid = user.uid;
+          state.email = user.email || "";
+          state.name = user.displayName || state.name;
+          state.signedIn = true;
+        }
+        renderAll();
+        showToast("Signed in as " + (user.email || state.name));
+      } else {
+        state.uid = "";
+        state.email = "";
+        state.signedIn = false;
+        renderAll();
+      }
+    });
 
     function saveProfileName() {
       const val = (document.getElementById("nameInput").value || "").trim();
       if (!val) return showToast("Please enter a name");
       state.name = val;
-      saveState();
       renderAll();
-      showToast("Name updated!");
+      syncToFirestore();
+      showToast("Name saved & synced!");
     }
 
     function resetDemoData() {
-      state = { name: "Anant", signedIn: false, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
-      saveState();
+      state = {
+        ...state,
+        coins: 0,
+        adsWatched: 0,
+        refAdsCount: 0,
+        history: []
+      };
       renderAll();
+      syncToFirestore();
       showToast("Progress reset");
     }
 
@@ -468,7 +664,7 @@
       openModal(`
         <h3 style="font-size:1rem; font-weight:800;">${title}</h3>
         <p style="font-size:0.82rem; color:var(--muted); line-height:1.45;">${desc}</p>
-        <button class="full-btn" onclick="closeModal(); triggerRewardedAd('${title} Bonus', 25, 'cpa')">Claim Preview Reward (+25)</button>
+        <button class="full-btn" onclick="closeModal(); triggerRewardedAd('${title.replace(/'/g, "\\'")} Bonus', 25, 'cpa')">Claim Preview Reward (+25)</button>
         <button class="pill-btn" onclick="closeModal()">Close</button>
       `);
     }
@@ -523,15 +719,15 @@
 
     function finishAdReward(title, reward, kind) {
       closeModal();
-      state.adsWatched += 1;
+      state.adsWatched = (Number(state.adsWatched) || 0) + 1;
       addCoins(reward, title);
       if (kind === "ref") {
-        state.refAdsCount += 1;
+        state.refAdsCount = (Number(state.refAdsCount) || 0) + 1;
         if (state.refAdsCount >= 3) {
           state.refAdsCount = 0;
           addCoins(100, "Referral Milestone Bonus");
         } else {
-          saveState();
+          syncToFirestore();
         }
       }
     }
@@ -675,9 +871,13 @@
       if (state.coins < 500) return showToast("Insufficient coins");
       closeModal();
       state.coins -= 500;
-      state.history.unshift({ label: `Payout (${method} → ${dest})`, coins: -500, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      saveState();
+      state.history.unshift({
+        label: `Payout (${method} → ${dest})`,
+        coins: -500,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
       renderAll();
+      syncToFirestore();
       showToast("Payout request recorded!");
     }
 
@@ -698,8 +898,9 @@
       pBtn.textContent = state.signedIn ? "Sign Out" : "Sign In";
       pBtn.classList.toggle("signed-in", state.signedIn);
 
-      document.getElementById("syncStatusLabel").textContent = `Available Coins • ${state.signedIn ? "Account Active" : "Guest"}`;
-      document.getElementById("profileSub").textContent = state.signedIn ? "Account Linked • Saved" : "Guest Mode • Local Storage Active";
+      document.getElementById("adModeBadge").textContent = state.signedIn ? "Firestore Sync • Active" : "Firebase Cloud • Ready";
+      document.getElementById("syncStatusLabel").textContent = `Available Coins • ${state.signedIn ? (state.email || "Google Account") : "Guest"}`;
+      document.getElementById("profileSub").textContent = state.signedIn ? `${state.email || "Google Linked"} • Firestore Sync` : "Signed out • Guest Mode";
 
       document.getElementById("homeCoins").textContent = state.coins;
       document.getElementById("walletCoins").textContent = state.coins;
@@ -725,8 +926,30 @@
       renderTasks();
     }
 
-    loadState();
+    Object.assign(window, {
+      goTab,
+      toggleGoogleAuth,
+      saveProfileName,
+      resetDemoData,
+      openModal,
+      closeModal,
+      handleBackdropClick,
+      openPartnerInfo,
+      openReferralModal,
+      triggerRewardedAd,
+      filterTasks,
+      unlockQuizWithAd,
+      chooseOption,
+      useAd5050,
+      advanceQuiz,
+      requestPayout,
+      submitPayout
+    });
+
+    loadLocalState();
     renderAll();
   </script>
 </body>
 </html>
+
+    
