@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz & Earn</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef1f8;
+      --text: #141824;
+      --muted: #6b7280;
+      --primary: #635bff;
+      --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #5b4bc4 100%);
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+    .shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding: 14px 14px 88px; display: flex; flex-direction: column; gap: 14px; }
+    .screen { display: flex; flex-direction: column; gap: 14px; }
+    .top-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; gap: 8px; }
+    .user-greet { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--primary-grad); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; flex-shrink: 0; }
+    .user-greet h2 { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-greet span { font-size: 0.72rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .auth-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 7px 12px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .auth-btn.signed-in { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; }
+    .gift-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #fef3c7; color: #d97706; font-size: 1rem; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+    .card { background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.03); }
+    .balance-banner { background: linear-gradient(135deg, #eceafe 0%, #f6f5ff 100%); border: 1px solid #dfdcfc; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .bal-left { display: flex; align-items: center; gap: 12px; }
+    .coin-badge { width: 42px; height: 42px; border-radius: 50%; background: #fef3c7; border: 2px solid #fbbf24; display: grid; place-items: center; font-weight: 900; color: #d97706; font-size: 1.1rem; }
+    .bal-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .bal-lbl { font-size: 0.78rem; color: var(--muted); }
+    .pill-btn { background: #fff; border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-weight: 700; font-size: 0.78rem; color: var(--text); cursor: pointer; }
+    .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card { background: var(--surface); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid rgba(0,0,0,0.03); }
+    .mini-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; flex-shrink: 0; }
+    .mini-card strong { font-size: 0.85rem; display: block; }
+    .mini-card span { font-size: 0.72rem; color: #d97706; font-weight: 700; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+    .sec-head h3 { font-size: 0.94rem; font-weight: 800; }
+    .sec-head button { background: none; border: none; color: var(--primary); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item { background: var(--surface); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .task-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+    .task-logo { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+    .task-info { min-width: 0; }
+    .task-info h4 { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .task-tag { display: inline-block; margin-top: 4px; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #eef2ff; color: var(--primary); }
+    .task-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .coin-chip { font-size: 0.76rem; font-weight: 800; color: #d97706; background: #fef3c7; padding: 2px 8px; border-radius: 999px; }
+    .action-btn { background: var(--primary); color: #fff; border: none; border-radius: 9px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .offer-banner { border-radius: 16px; padding: 15px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; cursor: pointer; }
+    .offer-purple { background: linear-gradient(135deg, #7c73e6 0%, #a29bfe 100%); }
+    .offer-orange { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); }
+    .offer-badge { align-self: flex-start; background: rgba(255,255,255,0.22); font-size: 0.64rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .offer-banner h4 { font-size: 1.15rem; font-weight: 800; }
+    .offer-banner p { font-size: 0.74rem; opacity: 0.92; }
+    .offer-cta { align-self: flex-start; background: #fff; color: #141824; border: none; border-radius: 999px; padding: 6px 13px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .quiz-box { display: flex; flex-direction: column; gap: 12px; }
+    .q-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .q-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+    .q-opts { display: flex; flex-direction: column; gap: 8px; }
+    .q-opt { width: 100%; text-align: left; background: var(--surface-soft); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; font-weight: 600; color: var(--text); cursor: pointer; }
+    .q-opt.correct { background: #d1fae5; border-color: var(--green); color: #065f46; }
+    .q-opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+    .q-opt.removed { visibility: hidden; }
+    .wallet-hero { background: var(--primary-grad); color: #fff; border-radius: 18px; padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .wallet-hero small { opacity: 0.85; font-size: 0.78rem; }
+    .wallet-hero h2 { font-size: 1.85rem; font-weight: 900; margin-top: 2px; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .method-badge { width: 44px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; font-size: 0.72rem; }
+    .method-card strong { font-size: 0.82rem; }
+    .method-card span { font-size: 0.7rem; color: var(--muted); }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row { background: var(--surface); border-radius: 13px; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .input { width: 100%; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-size: 0.84rem; outline: none; }
+    .full-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px; z-index: 40; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-ico { font-size: 1.1rem; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .backdrop.show { display: flex; }
+    .modal { width: 100%; max-width: 370px; background: var(--surface); border-radius: 20px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .bar-wrap { width: 100%; height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s linear; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #141824; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="homeScreen" class="screen">
+      <div class="top-header">
+        <div class="user-greet">
+          <div class="avatar-circle" id="avatarInitial">A</div>
+          <div>
+            <h2 id="greetName">Hi, Anant!</h2>
+            <span id="adModeBadge">App Ready • Tap Any Button</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="auth-btn" id="headerAuthBtn" type="button">Google Sign-In</button>
+          <button class="gift-btn" id="giftBonusBtn" type="button" title="Ad Bonus Box">🎁</button>
+        </div>
+      </div>
+
+      <div class="balance-banner">
+        <div class="bal-left">
+          <div class="coin-badge">★</div>
+          <div>
+            <div class="bal-num" id="homeCoins">0</div>
+            <div class="bal-lbl" id="syncStatusLabel">Available Coins • Guest</div>
+          </div>
+        </div>
+        <button class="pill-btn" id="goWalletBtn" type="button">Go to Wallet</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" id="referMiniCard">
+          <div class="mini-icon" style="background:#ede9fe; color:#6d28d9;">👥</div>
+          <div>
+            <strong>Refer &amp; Earn</strong>
+            <span>+100 after 3 Ads</span>
+          </div>
+        </div>
+        <div class="mini-card" id="spinMiniCard">
+          <div class="mini-icon" style="background:#fef3c7; color:#d97706;">★</div>
+          <div>
+            <strong>Daily Ad Spin</strong>
+            <span>Watch Ad &amp; Win</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Featured Earning Tasks</h3>
+        <button id="viewAllTasksBtn" type="button">View all &gt;</button>
+      </div>
+
+      <div class="task-list" id="homeFeaturedList"></div>
+
+      <div class="two-grid">
+        <div class="offer-banner offer-purple" id="superVideoBanner">
+          <span class="offer-badge">Rewarded Ad</span>
+          <div>
+            <h4>+30 Coins</h4>
+            <p>Watch full video ad</p>
+          </div>
+          <button class="offer-cta" type="button">Watch Now &gt;</button>
+        </div>
+        <div class="offer-banner offer-orange" id="doubleQuizBanner">
+          <span class="offer-badge">Ad-Gated Quiz</span>
+          <div>
+            <h4>2X Quiz</h4>
+            <p>Play &amp; double reward</p>
+          </div>
+          <button class="offer-cta" type="button">Play Quiz &gt;</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Offerwall Partners</h3>
+        <button id="allOffersBtn" type="button">All Offers</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" id="timewallCard">
+          <div class="mini-icon" style="background:#dbeafe; color:#1d4ed8;">TW</div>
+          <div>
+            <strong>TimeWall</strong>
+            <span>CPA Offers</span>
+          </div>
+        </div>
+        <div class="mini-card" id="cpxCard">
+          <div class="mini-icon" style="background:#dcfce7; color:#15803d;">CPX</div>
+          <div>
+            <strong>CPX Research</strong>
+            <span>Paid Surveys</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tasksScreen" class="screen hidden">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Complete rewarded tasks to earn coins</span>
+        </div>
+        <span class="coin-chip" id="adsCounterChip">0/15 Ads</span>
+      </div>
+      <div class="chips" id="taskChipsRow">
+        <button class="chip active" type="button" data-filter="all">All Tasks</button>
+        <button class="chip" type="button" data-filter="video">Video Ads</button>
+        <button class="chip" type="button" data-filter="cpa">App Installs (CPA)</button>
+        <button class="chip" type="button" data-filter="survey">Surveys</button>
+      </div>
+      <div class="task-list" id="allTasksList"></div>
+    </div>
+
+    <div id="quizScreen" class="screen hidden">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Quiz Arena</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Test knowledge &amp; win coins</span>
+        </div>
+        <span class="coin-chip" id="quizWalletChip">0 Coins</span>
+      </div>
+      <div id="quizGateCard" class="card" style="text-align:center; padding:22px 16px;">
+        <div style="font-size:2rem;">🧠</div>
+        <h3 style="font-size:1.05rem; font-weight:800; margin-top:6px;">Unlock 5-Question Quiz</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.45;">
+          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong>.
+        </p>
+        <button class="full-btn" id="unlockQuizBtn" type="button" style="margin-top:14px;">Watch 1 Ad to Start Quiz</button>
+      </div>
+      <div id="quizPlayCard" class="card quiz-box hidden">
+        <div class="q-header">
+          <span id="qStep">Q 1/5</span>
+          <span id="qClock">15s</span>
+          <span id="qHits">Correct: 0</span>
+        </div>
+        <div class="q-title" id="qPrompt">Question text</div>
+        <div class="q-opts" id="qChoices"></div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="pill-btn" style="flex:1;" id="btn5050" type="button">50-50 (1 Ad)</button>
+          <button class="action-btn" style="flex:1; padding:10px;" id="btnNextQ" type="button" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="walletScreen" class="screen hidden">
+      <div>
+        <h2 style="font-size:1.15rem; font-weight:800;">Your Balance</h2>
+        <span style="font-size:0.76rem; color:var(--muted);">Manage your ad &amp; task earnings</span>
+      </div>
+      <div class="wallet-hero">
+        <div>
+          <small>Your Coins</small>
+          <h2 id="walletCoins">0</h2>
+          <small id="inrEstimate">Est. Value: ₹0.00 (100 Coins = ₹1)</small>
+        </div>
+        <div style="font-size:1.8rem;">🪙</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800;">Withdrawal Method</h3>
+        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option (Min 500 Coins)</p>
+        <div class="method-grid">
+          <div class="method-card" data-payout="Google Play Gift Card">
+            <div class="method-badge" style="background:#dcfce7; color:#15803d;">GP</div>
+            <strong>Google Play</strong>
+            <span>Gift Voucher</span>
+          </div>
+          <div class="method-card" data-payout="UPI Transfer">
+            <div class="method-badge" style="background:#dbeafe; color:#1d4ed8;">UPI</div>
+            <strong>UPI Cash</strong>
+            <span>Instant Request</span>
+          </div>
+          <div class="method-card" data-payout="Paytm Wallet">
+            <div class="method-badge" style="background:#e0f2fe; color:#0369a1;">PTM</div>
+            <strong>Paytm</strong>
+            <span>Wallet Payout</span>
+          </div>
+          <div class="method-card" data-payout="Amazon Gift Card">
+            <div class="method-badge" style="background:#fef3c7; color:#b45309;">AMZ</div>
+            <strong>Amazon Pay</strong>
+            <span>E-Gift Card</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800; margin-bottom:8px;">Recent Activity</h3>
+        <div id="historyList" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--muted);">
+          No activity yet. Start a task or quiz!
+        </div>
+      </div>
+    </div>
+
+    <div id="profileScreen" class="screen hidden">
+      <div class="card" style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar-circle" id="profileAvatar" style="width:48px; height:48px; font-size:1.15rem;">A</div>
+        <div style="flex:1; min-width:0;">
+          <h3 id="profileName" style="font-size:1rem; font-weight:800;">Anant</h3>
+          <p id="profileSub" style="font-size:0.75rem; color:var(--muted);">Signed out • Guest Mode</p>
+        </div>
+        <button class="auth-btn" id="profileAuthBtn" type="button">Sign In</button>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <label style="font-size:0.8rem; font-weight:700;">Display Name</label>
+        <input class="input" id="nameInput" type="text" placeholder="Enter your name" />
+        <button class="full-btn" id="saveNameBtn" type="button">Save Name</button>
+      </div>
+      <div class="menu-list">
+        <div class="menu-row" id="profileReferRow">
+          <span>👥 Refer &amp; Earn (+100 Coins)</span>
+          <span>&gt;</span>
+        </div>
+        <div class="menu-row" id="resetProgressRow">
+          <span style="color:var(--red);">🔄 Reset Local Progress</span>
+          <span>&gt;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="homeScreen" type="button">
+      <span class="nav-ico">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-btn" data-screen="tasksScreen" type="button">
+      <span class="nav-ico>⚡</span><span>Tasks</span>
+      </button>
+      <button class="nav-btn" data-screen="profileScreen" type="button">
+        <span class="nav-ico">👤</span><span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Firebase Auth & Firestore Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "quiz-earn-app.firebaseapp.com",
+      projectId: "quiz-earn-app",
+      storageBucket: "quiz-earn-app.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    // Local state fallback + Firestore sync
+    const STORAGE_KEY = "quiz_earn_app_state_v1";
+    let state = {
+      coins: 0,
+      quizzesPlayed: 0,
+      adsWatched: 0,
+      displayName: "",
+      userId: null,
+      email: ""
+    };
+
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn("Local storage load error:", e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Local storage save error:", e);
+      }
+    }
+
+    function updateUI() {
+      const coinEls = document.querySelectorAll("[data-coins]");
+      coinEls.forEach((el) => {
+        el.textContent = state.coins;
+      });
+
+      const nameInput = document.getElementById("nameInput");
+      if (nameInput && state.displayName && document.activeElement !== nameInput) {
+        nameInput.value = state.displayName;
+      }
+    }
+
+    async function syncUserDoc(user) {
+      if (!user) return;
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+
+      if (!snap.exists()) {
+        const initialData = {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: user.displayName || state.displayName || "Player",
+          coins: state.coins || 0,
+          quizzesPlayed: state.quizzesPlayed || 0,
+          adsWatched: state.adsWatched || 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(userRef, initialData);
+        state = { ...state, ...initialData, userId: user.uid };
+      } else {
+        const remote = snap.data();
+        state = {
+          ...state,
+          userId: user.uid,
+          email: user.email || remote.email || "",
+          displayName: remote.displayName || user.displayName || state.displayName || "",
+          coins: typeof remote.coins === "number" ? remote.coins : state.coins,
+          quizzesPlayed: typeof remote.quizzesPlayed === "number" ? remote.quizzesPlayed : state.quizzesPlayed,
+          adsWatched: typeof remote.adsWatched === "number" ? remote.adsWatched : state.adsWatched
+        };
+        await updateDoc(userRef, { updatedAt: serverTimestamp() });
+      }
+
+      saveLocalState();
+      updateUI();
+    }
+
+    // Bottom navigation switching
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetScreenId = btn.getAttribute("data-screen");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        document.querySelectorAll(".screen").forEach((screen) => {
+          screen.classList.remove("active");
+          if (screen.id === targetScreenId) {
+            screen.classList.add("active");
+          }
+        });
+      });
+    });
+
+    // Save Display Name
+    const saveNameBtn = document.getElementById("saveNameBtn");
+    if (saveNameBtn) {
+      saveNameBtn.addEventListener("click", async () => {
+        const input = document.getElementById("nameInput");
+        const newName = (input?.value || "").trim();
+        if (!newName) return;
+
+        state.displayName = newName;
+        saveLocalState();
+        updateUI();
+
+        if (auth.currentUser) {
+          try {
+            await updateDoc(doc(db, "users", auth.currentUser.uid), {
+              displayName: newName,
+              updatedAt: serverTimestamp()
+            });
+          } catch (err) {
+            console.error("Failed to save name in Firestore:", err);
+          }
+        }
+      });
+    }
+
+    // Reset Local Progress
+    const resetProgressRow = document.getElementById("resetProgressRow");
+    if (resetProgressRow) {
+      resetProgressRow.addEventListener("click", async () => {
+        state.coins = 0;
+        state.quizzesPlayed = 0;
+        state.adsWatched = 0;
+        saveLocalState();
+        updateUI();
+
+        if (auth.currentUser) {
+          try {
+            await updateDoc(doc(db, "users", auth.currentUser.uid), {
+              coins: 0,
+              quizzesPlayed: 0,
+              adsWatched: 0,
+              updatedAt: serverTimestamp()
+            });
+          } catch (err) {
+            console.error("Reset error:", err);
+          }
+        }
+      });
+    }
+
+    // Google Sign-In helper (WebView/Capacitor safe)
+    async function triggerGoogleLogin() {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (
+          err.code === "auth/popup-blocked" ||
+          err.code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          await signInWithRedirect(auth, provider);
+        } else {
+          console.error("Google sign-in error:", err);
+          alert("Sign-in failed: " + (err.message || err.code));
+        }
+      }
+    }
+
+    getRedirectResult(auth).catch((err) => {
+      if (err) console.error("Redirect result error:", err);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        await syncUserDoc(user);
+      } else {
+        state.userId = null;
+        updateUI();
+      }
+    });
+
+    loadLocalState();
+    updateUI();
+
+    // Expose helpers if needed by buttons in your HTML
+    window.quizEarnApp = {
+      triggerGoogleLogin,
+      logout: () => signOut(auth),
+      addRewardCoins: async (amount) => {
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        state.coins += amount;
+        state.adsWatched += 1;
+        saveLocalState();
+        updateUI();
+        if (auth.currentUser) {
+          await updateDoc(doc(db, "users", auth.currentUser.uid), {
+            coins: increment(amount),
+            adsWatched: increment(1),
+            updatedAt: serverTimestamp()
+          });
+        }
+      }
+    };
+  </script>
+</body>
+</html>
