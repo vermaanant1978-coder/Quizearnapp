@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz & Earn</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef1f8;
+      --text: #141824;
+      --muted: #6b7280;
+      --primary: #635bff;
+      --primary-dark: #4b43e0;
+      --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #5b4bc4 100%);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      gap: 8px;
+    }
+    .user-greet { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .user-greet h2 { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-greet span { font-size: 0.72rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .auth-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-btn.signed-in {
+      background: #eef2ff;
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+    }
+    .gift-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #fef3c7;
+      color: #d97706;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .balance-banner {
+      background: linear-gradient(135deg, #eceafe 0%, #f6f5ff 100%);
+      border: 1px solid #dfdcfc;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bal-left { display: flex; align-items: center; gap: 12px; }
+    .coin-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #d97706;
+      font-size: 1.1rem;
+    }
+    .bal-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .bal-lbl { font-size: 0.78rem; color: var(--muted); }
+    .pill-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Quick Action Grid */
+    .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .mini-card strong { font-size: 0.85rem; display: block; }
+    .mini-card span { font-size: 0.72rem; color: #d97706; font-weight: 700; }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .sec-head h3 { font-size: 0.94rem; font-weight: 800; }
+    .sec-head button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Task Row */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+    .task-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .task-info { min-width: 0; }
+    .task-info h4 { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .task-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+    .task-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .coin-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #d97706;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Offer Banners */
+    .offer-banner {
+      border-radius: 16px;
+      padding: 15px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .offer-purple { background: linear-gradient(135deg, #7c73e6 0%, #a29bfe 100%); }
+    .offer-orange { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); }
+    .offer-badge {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.22);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .offer-banner h4 { font-size: 1.15rem; font-weight: 800; }
+    .offer-banner p { font-size: 0.74rem; opacity: 0.92; }
+    .offer-cta {
+      align-self: flex-start;
+      background: #fff;
+      color: #141824;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Quiz */
+    .quiz-box { display: flex; flex-direction: column; gap: 12px; }
+    .q-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .q-title { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+    .q-opts { display: flex; flex-direction: column; gap: 8px; }
+    .q-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .q-opt.correct { background: #d1fae5; border-color: var(--green); color: #065f46; }
+    .q-opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+    .q-opt.removed { visibility: hidden; }
+
+    /* Wallet */
+    .wallet-hero {
+      background: var(--primary-grad);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wallet-hero small { opacity: 0.85; font-size: 0.78rem; }
+    .wallet-hero h2 { font-size: 1.85rem; font-weight: 900; margin-top: 2px; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .method-card:active { border-color: var(--primary); }
+    .method-badge {
+      width: 42px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.72rem;
+    }
+    .method-card strong { font-size: 0.82rem; }
+    .method-card span { font-size: 0.7rem; color: var(--muted); }
+
+    /* Profile */
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row {
+      background: var(--surface);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .full-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-ico { font-size: 1.1rem; }
+
+    /* Modal & Toast */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 370px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bar-wrap { width: 100%; height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s linear; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141824;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HOME SCREEN -->
+    <div id="homeScreen" class="screen" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="top-header">
+        <div class="user-greet">
+          <div class="avatar-circle" id="avatarInitial">A</div>
+          <div>
+            <h2 id="greetName">Hi, Anant!</h2>
+            <span id="adModeBadge">Firebase Cloud • Ready</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="auth-btn" id="headerAuthBtn" onclick="toggleGoogleAuth()">Google Sign-In</button>
+          <button class="gift-btn" onclick="triggerRewardedAd('Daily Bonus Box', 20, 'daily')" title="Ad Bonus Box">🎁</button>
+        </div>
+      </div>
+
+      <div class="balance-banner">
+        <div class="bal-left">
+          <div class="coin-badge">★</div>
+          <div>
+            <div class="bal-num" id="homeCoins">0</div>
+            <div class="bal-lbl" id="syncStatusLabel">Available Coins • Guest</div>
+          </div>
+        </div>
+        <button class="pill-btn" onclick="goTab('walletScreen')">Go to Wallet</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" onclick="openReferralModal()">
+          <div class="mini-icon" style="background:#ede9fe; color:#6d28d9;">👥</div>
+          <div>
+            <strong>Refer &amp; Earn</strong>
+            <span>+100 after 3 Ads</span>
+          </div>
+        </div>
+        <div class="mini-card" onclick="triggerRewardedAd('Daily Win Spin', 25, 'spin')">
+          <div class="mini-icon" style="background:#fef3c7; color:#d97706;">★</div>
+          <div>
+            <strong>Daily Ad Spin</strong>
+            <span>Watch Ad &amp; Win</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Featured Earning Tasks</h3>
+        <button onclick="goTab('tasksScreen')">View all &gt;</button>
+      </div>
+
+      <div class="task-list" id="homeFeaturedList"></div>
+
+      <div class="two-grid">
+        <div class="offer-banner offer-purple" onclick="triggerRewardedAd('Super Video Offer', 30, 'video')">
+          <span class="offer-badge">Rewarded Ad</span>
+          <div>
+            <h4>+30 Coins</h4>
+            <p>Watch full video ad</p>
+          </div>
+          <button class="offer-cta">Watch Now &gt;</button>
+        </div>
+        <div class="offer-banner offer-orange" onclick="goTab('quizScreen')">
+          <span class="offer-badge">Ad-Gated Quiz</span>
+          <div>
+            <h4>2X Quiz</h4>
+            <p>Play &amp; double reward</p>
+          </div>
+          <button class="offer-cta">Play Quiz &gt;</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Offerwall Partners</h3>
+        <button onclick="goTab('tasksScreen')">All Offers</button>
+      </div>
+
+      <div class="two-grid">
+        <div class="mini-card" onclick="openPartnerInfo('TimeWall CPA', 'Complete partner app trials & surveys to earn verified postback coins.')">
+          <div class="mini-icon" style="background:#dbeafe; color:#1d4ed8;">TW</div>
+          <div>
+            <strong>TimeWall</strong>
+            <span>CPA Offers</span>
+          </div>
+        </div>
+        <div class="mini-card" onclick="openPartnerInfo('CPX Surveys', 'Paid market research surveys. Coins credit upon advertiser confirmation.')">
+          <div class="mini-icon" style="background:#dcfce7; color:#15803d;">CPX</div>
+          <div>
+            <strong>CPX Research</strong>
+            <span>Paid Surveys</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS SCREEN -->
+    <div id="tasksScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">100% Revenue-Backed Tasks (No Fake Follow Tasks)</span>
+        </div>
+        <span class="coin-chip" id="adsCounterChip">0/15 Ads</span>
+      </div>
+
+      <div class="chips">
+        <button class="chip active" onclick="filterTasks('all', this)">All Tasks</button>
+        <button class="chip" onclick="filterTasks('video', this)">Video Ads</button>
+        <button class="chip" onclick="filterTasks('cpa', this)">App Installs (CPA)</button>
+        <button class="chip" onclick="filterTasks('survey', this)">Surveys</button>
+      </div>
+
+      <div class="task-list" id="allTasksList"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="top-header">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800;">Quiz Arena</h2>
+          <span style="font-size:0.75rem; color:var(--muted);">Ad-Supported Knowledge Challenge</span>
+        </div>
+        <span class="coin-chip" id="quizWalletChip">0 Coins</span>
+      </div>
+
+      <div id="quizGateCard" class="card" style="text-align:center; padding:22px 16px;">
+        <div style="font-size:2rem;">🧠</div>
+        <h3 style="font-size:1.05rem; font-weight:800;">Unlock 5-Question Quiz</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.45;">
+          Watch 1 short Rewarded Video Ad to enter the quiz round and earn up to <strong>+50 Coins</strong> (or <strong>+100 Coins</strong> with 2X Ad Booster).
+        </p>
+        <button class="full-btn" style="margin-top:14px;" onclick="unlockQuizWithAd()">Watch 1 Ad to Start Quiz</button>
+      </div>
+
+      <div id="quizPlayCard" class="card quiz-box hidden">
+        <div class="q-header">
+          <span id="qStep">Q 1/5</span>
+          <span id="qClock">15s</span>
+          <span id="qHits">Correct: 0</span>
+        </div>
+        <div class="q-title" id="qPrompt">Question text</div>
+        <div class="q-opts" id="qChoices"></div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="pill-btn" style="flex:1;" id="btn5050" onclick="useAd5050()">50-50 (1 Ad)</button>
+          <button class="action-btn" style="flex:1; padding:10px;" id="btnNextQ" onclick="advanceQuiz()" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLET SCREEN -->
+    <div id="walletScreen" class="screen hidden" style="display:flex; flex-direction:column; gap:13px;">
+      <div>
+        <h2 style="font-size:1.15rem; font-weight:800;">Your Balance</h2>
+        <span style="font-size:0.76rem; color:var(--muted);">Manage your ad &amp; task earnings</span>
+      </div>
+
+      <div class="wallet-hero">
+        <div>
+          <small>Your Coins</small>
+          <h2 id="walletCoins">0</h2>
+          <small id="inrEstimate">Est. Value: ₹0.00 (100 Coins = ₹1)</small>
+        </div>
+        <div style="font-size:1.8rem;">🪙</div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.94rem; font-weight:800;">Withdrawal Method</h3>
+        <p style="font-size:0.74rem; color:var(--muted); margin:3px 0 10px;">Select your preferred payout option</p>
+        <div class="method-grid">
+          <div class="method-card" onclick="requestPayout('Google Play
