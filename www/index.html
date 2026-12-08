@@ -20,7 +20,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
-    .shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding: 14px 14px 88px; display: flex; flex-direction: column; gap: 14px; }
+    .shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding: 14px 14px 96px; display: flex; flex-direction: column; gap: 14px; }
     .screen { display: flex; flex-direction: column; gap: 14px; }
     .top-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; gap: 8px; }
     .user-greet { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -88,10 +88,10 @@
     .menu-row { background: var(--surface); border-radius: 13px; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); font-size: 0.86rem; font-weight: 600; cursor: pointer; }
     .input { width: 100%; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-size: 0.84rem; outline: none; }
     .full-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px; z-index: 40; }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding: 8px 4px 10px; z-index: 40; }
+    .nav-btn { flex: 1; min-width: 0; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; }
     .nav-btn.active { color: var(--primary); }
-    .nav-ico { font-size: 1.1rem; }
+    .nav-ico { font-size: 1.05rem; }
     .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .backdrop.show { display: flex; }
     .modal { width: 100%; max-width: 370px; background: var(--surface); border-radius: 20px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
@@ -110,7 +110,7 @@
           <div class="avatar-circle" id="avatarInitial">A</div>
           <div>
             <h2 id="greetName">Hi, Anant!</h2>
-            <span id="adModeBadge">App Ready • Tap Any Button</span>
+            <span id="adModeBadge">v3 Ready • Tap Any Button</span>
           </div>
         </div>
         <div class="header-actions">
@@ -195,8 +195,7 @@
         </div>
       </div>
     </div>
-
-    <div id="tasksScreen" class="screen hidden">
+        <div id="tasksScreen" class="screen hidden">
       <div class="top-header">
         <div>
           <h2 style="font-size:1.1rem; font-weight:800;">Earning Tasks</h2>
@@ -317,253 +316,412 @@
       </div>
     </div>
   </div>
-
   <nav class="bottom-nav">
     <button class="nav-btn active" data-screen="homeScreen" type="button">
       <span class="nav-ico">🏠</span><span>Home</span>
     </button>
     <button class="nav-btn" data-screen="tasksScreen" type="button">
-      <span class="nav-ico>⚡</span><span>Tasks</span>
-      </button>
-      <button class="nav-btn" data-screen="profileScreen" type="button">
-        <span class="nav-ico">👤</span><span>Profile</span>
-      </button>
-    </nav>
+      <span class="nav-ico">⚡</span><span>Tasks</span>
+    </button>
+    <button class="nav-btn" data-screen="quizScreen" type="button">
+      <span class="nav-ico">🧠</span><span>Quiz</span>
+    </button>
+    <button class="nav-btn" data-screen="walletScreen" type="button">
+      <span class="nav-ico">💰</span><span>Wallet</span>
+    </button>
+    <button class="nav-btn" data-screen="profileScreen" type="button">
+      <span class="nav-ico">👤</span><span>Profile</span>
+    </button>
+  </nav>
+
+  <div class="backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox"></div>
   </div>
+  <div class="toast" id="toastBox"></div>
 
-  <!-- Firebase Auth & Firestore Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      increment,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  <script>
+    (function () {
+      const STORAGE_KEY = "quizearn_state_v1";
+      const TASKS = [
+        { id: "v1", type: "video", badge: "AD", bg: "#ede9fe", fg: "#6d28d9", title: "Watch Rewarded Video", desc: "Watch full 3s preview ad", coins: 20, featured: true },
+        { id: "c1", type: "cpa", badge: "APP", bg: "#dbeafe", fg: "#1d4ed8", title: "TimeWall Partner Trial", desc: "Open partner offer & return", coins: 45, featured: true },
+        { id: "s1", type: "survey", badge: "SRV", bg: "#dcfce7", fg: "#15803d", title: "Quick Opinion Poll", desc: "Complete rewarded check", coins: 35, featured: true },
+        { id: "v2", type: "video", badge: "AD", bg: "#fef3c7", fg: "#d97706", title: "Bonus Ad Reel", desc: "Watch short rewarded ad", coins: 25, featured: false },
+        { id: "c2", type: "cpa", badge: "CPA", bg: "#fce7f3", fg: "#be185d", title: "Featured Game Offer", desc: "Check CPA offer details", coins: 50, featured: false }
+      ];
+      const QUIZ_BANK = [
+        { q: "Which planet is known as the Red Planet?", opts: ["Venus", "Mars", "Jupiter", "Saturn"], ans: 1 },
+        { q: "What is the chemical symbol for Water?", opts: ["O2", "CO2", "H2O", "NaCl"], ans: 2 },
+        { q: "How many bits are in 1 byte?", opts: ["4", "8", "16", "32"], ans: 1 },
+        { q: "Which gas do plants absorb during photosynthesis?", opts: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], ans: 2 },
+        { q: "What is 15 × 4?", opts: ["45", "50", "60", "75"], ans: 2 }
+      ];
 
-    const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "quiz-earn-app.firebaseapp.com",
-      projectId: "quiz-earn-app",
-      storageBucket: "quiz-earn-app.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_FIREBASE_APP_ID"
-    };
+      let state = { name: "Anant", email: "", signedIn: false, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
+      let currentFilter = "all";
+      let qIndex = 0, qCorrect = 0, qAnswered = false, qTimer = null, qSeconds = 15;
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    // Local state fallback + Firestore sync
-    const STORAGE_KEY = "quiz_earn_app_state_v1";
-    let state = {
-      coins: 0,
-      quizzesPlayed: 0,
-      adsWatched: 0,
-      displayName: "",
-      userId: null,
-      email: ""
-    };
-
-    function loadLocalState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          state = { ...state, ...JSON.parse(saved) };
-        }
-      } catch (e) {
-        console.warn("Local storage load error:", e);
-      }
-    }
-
-    function saveLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("Local storage save error:", e);
-      }
-    }
-
-    function updateUI() {
-      const coinEls = document.querySelectorAll("[data-coins]");
-      coinEls.forEach((el) => {
-        el.textContent = state.coins;
-      });
-
-      const nameInput = document.getElementById("nameInput");
-      if (nameInput && state.displayName && document.activeElement !== nameInput) {
-        nameInput.value = state.displayName;
-      }
-    }
-
-    async function syncUserDoc(user) {
-      if (!user) return;
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-
-      if (!snap.exists()) {
-        const initialData = {
-          uid: user.uid,
-          email: user.email || "",
-          displayName: user.displayName || state.displayName || "Player",
-          coins: state.coins || 0,
-          quizzesPlayed: state.quizzesPlayed || 0,
-          adsWatched: state.adsWatched || 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        };
-        await setDoc(userRef, initialData);
-        state = { ...state, ...initialData, userId: user.uid };
-      } else {
-        const remote = snap.data();
-        state = {
-          ...state,
-          userId: user.uid,
-          email: user.email || remote.email || "",
-          displayName: remote.displayName || user.displayName || state.displayName || "",
-          coins: typeof remote.coins === "number" ? remote.coins : state.coins,
-          quizzesPlayed: typeof remote.quizzesPlayed === "number" ? remote.quizzesPlayed : state.quizzesPlayed,
-          adsWatched: typeof remote.adsWatched === "number" ? remote.adsWatched : state.adsWatched
-        };
-        await updateDoc(userRef, { updatedAt: serverTimestamp() });
+      function showToast(msg) {
+        const el = document.getElementById("toastBox");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
 
-      saveLocalState();
-      updateUI();
-    }
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = { ...state, ...JSON.parse(raw) };
+        } catch (_) {}
+      }
 
-    // Bottom navigation switching
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetScreenId = btn.getAttribute("data-screen");
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            name: state.name, email: state.email, signedIn: state.signedIn,
+            coins: state.coins, adsWatched: state.adsWatched, refAdsCount: state.refAdsCount, history: state.history
+          }));
+        } catch (_) {}
+      }
 
-        document.querySelectorAll(".screen").forEach((screen) => {
-          screen.classList.remove("active");
-          if (screen.id === targetScreenId) {
-            screen.classList.add("active");
+      function addCoins(amount, label) {
+        state.coins = (Number(state.coins) || 0) + Number(amount);
+        state.history.unshift({ label, coins: amount, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        state.history = state.history.slice(0, 15);
+        saveLocal();
+        renderAll();
+        showToast(`+${amount} Coins added (${label})`);
+      }
+
+      function goTab(screenId) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.screen === screenId);
+        });
+        document.getElementById("adModeBadge").textContent = "Screen: " + screenId.replace("Screen", "");
+      }
+
+      function openModal(html) {
+        document.getElementById("modalBox").innerHTML = html;
+        document.getElementById("modalBackdrop").classList.add("show");
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.remove("show");
+      }
+
+      function triggerRewardedAd(title, reward, kind, onComplete) {
+        if (state.adsWatched >= 15) return showToast("Daily 15 ad limit reached");
+        let elapsed = 0;
+        const total = 3;
+        openModal(`
+          <span style="font-size:0.72rem; font-weight:800; color:var(--primary);">REWARDED AD PREVIEW</span>
+          <h3 style="font-size:1rem; font-weight:800;">${title}</h3>
+          <p style="font-size:0.78rem; color:var(--muted);" id="adTimerText">Reward ready in ${total}s...</p>
+          <div class="bar-wrap"><div class="bar-fill" id="adBarFill"></div></div>
+          <button class="full-btn" id="claimAdBtn" type="button" disabled>Waiting (${total}s)</button>
+        `);
+        const iv = setInterval(() => {
+          elapsed++;
+          const rem = Math.max(0, total - elapsed);
+          const bar = document.getElementById("adBarFill");
+          const txt = document.getElementById("adTimerText");
+          const btn = document.getElementById("claimAdBtn");
+          if (!bar || !btn) { clearInterval(iv); return; }
+          bar.style.width = `${(elapsed / total) * 100}%`;
+          if (rem > 0) {
+            txt.textContent = `Reward ready in ${rem}s...`;
+            btn.textContent = `Waiting (${rem}s)`;
+          } else {
+            clearInterval(iv);
+            txt.textContent = `Ad completed! Tap below to claim +${reward} Coins.`;
+            btn.disabled = false;
+            btn.textContent = `Claim +${reward} Coins`;
+            btn.addEventListener("click", () => {
+              closeModal();
+              state.adsWatched += 1;
+              addCoins(reward, title);
+              if (kind === "ref") {
+                state.refAdsCount += 1;
+                if (state.refAdsCount >= 3) {
+                  state.refAdsCount = 0;
+                  addCoins(100, "Referral Milestone Bonus");
+                } else {
+                  saveLocal();
+                }
+              }
+              if (typeof onComplete === "function") onComplete();
+            }, { once: true });
           }
+        }, 1000);
+      }
+
+      function openReferralModal() {
+        openModal(`
+          <h3 style="font-size:1rem; font-weight:800;">Refer &amp; Earn</h3>
+          <p style="font-size:0.8rem; color:var(--muted); line-height:1.45;">
+            Complete 3 rewarded ads to unlock <strong>+100 Referral Bonus</strong>.<br/>
+            Progress: <strong>${state.refAdsCount}/3 Ads</strong>
+          </p>
+          <button class="full-btn" id="modalRefAdBtn" type="button">Watch Ad for Referral</button>
+          <button class="pill-btn" id="modalCloseBtn" type="button">Close</button>
+        `);
+        document.getElementById("modalRefAdBtn").addEventListener("click", () => {
+          closeModal();
+          triggerRewardedAd("Referral Progress Ad", 15, "ref");
+        });
+        document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      }
+
+      function openPartnerInfo(title, desc) {
+        openModal(`
+          <h3 style="font-size:1rem; font-weight:800;">${title}</h3>
+          <p style="font-size:0.82rem; color:var(--muted); line-height:1.45;">${desc}</p>
+          <button class="full-btn" id="partnerClaimBtn" type="button">Claim Preview Reward (+25)</button>
+          <button class="pill-btn" id="partnerCloseBtn" type="button">Close</button>
+        `);
+        document.getElementById("partnerClaimBtn").addEventListener("click", () => {
+          closeModal();
+          triggerRewardedAd(title + " Bonus", 25, "cpa");
+        });
+        document.getElementById("partnerCloseBtn").addEventListener("click", closeModal);
+      }
+
+      function renderTasks() {
+        const makeHtml = (t) => `
+          <div class="task-item">
+            <div class="task-left">
+              <div class="task-logo" style="background:${t.bg}; color:${t.fg};">${t.badge}</div>
+              <div class="task-info">
+                <h4>${t.title}</h4>
+                <p>${t.desc}</p>
+                <span class="task-tag">${t.type.toUpperCase()}</span>
+              </div>
+            </div>
+            <div class="task-right">
+              <span class="coin-chip">+${t.coins}</span>
+              <button class="action-btn" type="button" data-task-id="${t.id}">Start</button>
+            </div>
+          </div>
+        `;
+        const feat = TASKS.filter(t => t.featured);
+        const filtered = currentFilter === "all" ? TASKS : TASKS.filter(t => t.type === currentFilter);
+        document.getElementById("homeFeaturedList").innerHTML = feat.map(makeHtml).join("");
+        document.getElementById("allTasksList").innerHTML = filtered.map(makeHtml).join("");
+        document.getElementById("adsCounterChip").textContent = `${state.adsWatched}/15 Ads`;
+
+        document.querySelectorAll("[data-task-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const found = TASKS.find(item => item.id === btn.dataset.taskId);
+            if (found) triggerRewardedAd(found.title, found.coins, found.type);
+          });
+        });
+      }
+
+      function startQuizRound() {
+        qIndex = 0; qCorrect = 0;
+        document.getElementById("quizGateCard").classList.add("hidden");
+        document.getElementById("quizPlayCard").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        clearInterval(qTimer);
+        qAnswered = false; qSeconds = 15;
+        const item = QUIZ_BANK[qIndex];
+        document.getElementById("qStep").textContent = `Q ${qIndex + 1}/${QUIZ_BANK.length}`;
+        document.getElementById("qClock").textContent = `${qSeconds}s`;
+        document.getElementById("qHits").textContent = `Correct: ${qCorrect}`;
+        document.getElementById("qPrompt").textContent = item.q;
+        const nextBtn = document.getElementById("btnNextQ");
+        nextBtn.disabled = true;
+        nextBtn.textContent = qIndex === QUIZ_BANK.length - 1 ? "Finish" : "Next";
+        document.getElementById("btn5050").disabled = false;
+
+        document.getElementById("qChoices").innerHTML = item.opts.map((opt, idx) =>
+          `<button class="q-opt" type="button" data-opt="${idx}">${opt}</button>`
+        ).join("");
+
+        document.querySelectorAll("[data-opt]").forEach(el => {
+          el.addEventListener("click", () => {
+            if (qAnswered) return;
+            qAnswered = true;
+            clearInterval(qTimer);
+            const idx = Number(el.dataset.opt);
+            const allOpts = document.querySelectorAll("[data-opt]");
+            if (idx === item.ans) {
+              el.classList.add("correct");
+              qCorrect++;
+              document.getElementById("qHits").textContent = `Correct: ${qCorrect}`;
+            } else {
+              el.classList.add("wrong");
+              if (allOpts[item.ans]) allOpts[item.ans].classList.add("correct");
+            }
+            nextBtn.disabled = false;
+          });
+        });
+
+        qTimer = setInterval(() => {
+          qSeconds--;
+          document.getElementById("qClock").textContent = `${Math.max(0, qSeconds)}s`;
+          if (qSeconds <= 0) {
+            clearInterval(qTimer);
+            if (!qAnswered) {
+              qAnswered = true;
+              const allOpts = document.querySelectorAll("[data-opt]");
+              if (allOpts[item.ans]) allOpts[item.ans].classList.add("correct");
+              nextBtn.disabled = false;
+            }
+          }
+        }, 1000);
+      }
+
+      function requestPayout(method) {
+        if (state.coins < 500) return showToast(`Need at least 500 Coins for ${method} (Current: ${state.coins})`);
+        openModal(`
+          <h3 style="font-size:1rem; font-weight:800;">Withdraw via ${method}</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Enter UPI ID / Email / Mobile:</p>
+          <input class="input" id="payoutDest" type="text" placeholder="e.g. anant@upi" />
+          <button class="full-btn" id="confirmPayoutBtn" type="button">Request 500 Coins (₹5)</button>
+          <button class="pill-btn" id="cancelPayoutBtn" type="button">Cancel</button>
+        `);
+        document.getElementById("cancelPayoutBtn").addEventListener("click", closeModal);
+        document.getElementById("confirmPayoutBtn").addEventListener("click", () => {
+          const dest = (document.getElementById("payoutDest").value || "").trim();
+          if (!dest) return showToast("Please enter payout details");
+          closeModal();
+          state.coins -= 500;
+          state.history.unshift({ label: `Payout (${method} → ${dest})`, coins: -500, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+          saveLocal();
+          renderAll();
+          showToast("Payout request recorded!");
+        });
+      }
+
+      function handleAuthClick() {
+        state.signedIn = !state.signedIn;
+        if (state.signedIn && !state.email) state.email = "vermaanant1978@gmail.com";
+        saveLocal();
+        renderAll();
+        showToast(state.signedIn ? "Signed in as " + state.email : "Signed out (Guest)");
+      }
+
+      function renderAll() {
+        const initial = (state.name || "A").charAt(0).toUpperCase();
+        document.getElementById("avatarInitial").textContent = initial;
+        document.getElementById("profileAvatar").textContent = initial;
+        document.getElementById("greetName").textContent = `Hi, ${state.name}!`;
+        document.getElementById("profileName").textContent = state.name;
+        document.getElementById("nameInput").value = state.name;
+
+        const label = state.signedIn ? "Signed In" : "Google Sign-In";
+        ["headerAuthBtn", "profileAuthBtn"].forEach(id => {
+          const b = document.getElementById(id);
+          b.textContent = id === "profileAuthBtn" ? (state.signedIn ? "Sign Out" : "Sign In") : label;
+          b.classList.toggle("signed-in", state.signedIn);
+        });
+
+        document.getElementById("syncStatusLabel").textContent = `Available Coins • ${state.signedIn ? (state.email || "Google Account") : "Guest"}`;
+        document.getElementById("profileSub").textContent = state.signedIn ? `${state.email || "Google Linked"} • Active` : "Signed out • Guest Mode";
+        document.getElementById("homeCoins").textContent = state.coins;
+        document.getElementById("walletCoins").textContent = state.coins;
+        document.getElementById("quizWalletChip").textContent = `${state.coins} Coins`;
+        document.getElementById("inrEstimate").textContent = `Est. Value: ₹${(state.coins / 100).toFixed(2)} (100 Coins = ₹1)`;
+
+        const hList = document.getElementById("historyList");
+        hList.innerHTML = !state.history.length
+          ? "No activity yet. Start a task or quiz!"
+          : state.history.map(item => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+                <div><strong style="color:var(--text); display:block;">${item.label}</strong><small>${item.time}</small></div>
+                <span style="font-weight:800; color:${item.coins >= 0 ? "var(--green)" : "var(--red)"};">${item.coins >= 0 ? "+" : ""}${item.coins}</span>
+              </div>
+            `).join("");
+
+        renderTasks();
+      }
+
+      loadLocal();
+      renderAll();
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => goTab(btn.dataset.screen));
+      });
+      document.getElementById("headerAuthBtn").addEventListener("click", handleAuthClick);
+      document.getElementById("profileAuthBtn").addEventListener("click", handleAuthClick);
+      document.getElementById("giftBonusBtn").addEventListener("click", () => triggerRewardedAd("Daily Bonus Box", 20, "daily"));
+      document.getElementById("goWalletBtn").addEventListener("click", () => goTab("walletScreen"));
+      document.getElementById("referMiniCard").addEventListener("click", openReferralModal);
+      document.getElementById("profileReferRow").addEventListener("click", openReferralModal);
+      document.getElementById("spinMiniCard").addEventListener("click", () => triggerRewardedAd("Daily Win Spin", 25, "spin"));
+      document.getElementById("viewAllTasksBtn").addEventListener("click", () => goTab("tasksScreen"));
+      document.getElementById("allOffersBtn").addEventListener("click", () => goTab("tasksScreen"));
+      document.getElementById("superVideoBanner").addEventListener("click", () => triggerRewardedAd("Super Video Offer", 30, "video"));
+      document.getElementById("doubleQuizBanner").addEventListener("click", () => goTab("quizScreen"));
+      document.getElementById("timewallCard").addEventListener("click", () => openPartnerInfo("TimeWall CPA", "Complete partner app trials & surveys to earn verified coins."));
+      document.getElementById("cpxCard").addEventListener("click", () => openPartnerInfo("CPX Surveys", "Paid market research surveys. Coins credit upon completion."));
+
+      document.querySelectorAll("#taskChipsRow .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          currentFilter = chip.dataset.filter;
+          document.querySelectorAll("#taskChipsRow .chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          renderTasks();
         });
       });
-    });
 
-    // Save Display Name
-    const saveNameBtn = document.getElementById("saveNameBtn");
-    if (saveNameBtn) {
-      saveNameBtn.addEventListener("click", async () => {
-        const input = document.getElementById("nameInput");
-        const newName = (input?.value || "").trim();
-        if (!newName) return;
-
-        state.displayName = newName;
-        saveLocalState();
-        updateUI();
-
-        if (auth.currentUser) {
-          try {
-            await updateDoc(doc(db, "users", auth.currentUser.uid), {
-              displayName: newName,
-              updatedAt: serverTimestamp()
-            });
-          } catch (err) {
-            console.error("Failed to save name in Firestore:", err);
-          }
-        }
-      });
-    }
-
-    // Reset Local Progress
-    const resetProgressRow = document.getElementById("resetProgressRow");
-    if (resetProgressRow) {
-      resetProgressRow.addEventListener("click", async () => {
-        state.coins = 0;
-        state.quizzesPlayed = 0;
-        state.adsWatched = 0;
-        saveLocalState();
-        updateUI();
-
-        if (auth.currentUser) {
-          try {
-            await updateDoc(doc(db, "users", auth.currentUser.uid), {
-              coins: 0,
-              quizzesPlayed: 0,
-              adsWatched: 0,
-              updatedAt: serverTimestamp()
-            });
-          } catch (err) {
-            console.error("Reset error:", err);
-          }
-        }
-      });
-    }
-
-    // Google Sign-In helper (WebView/Capacitor safe)
-    async function triggerGoogleLogin() {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (
-          err.code === "auth/popup-blocked" ||
-          err.code === "auth/operation-not-supported-in-this-environment"
-        ) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          console.error("Google sign-in error:", err);
-          alert("Sign-in failed: " + (err.message || err.code));
-        }
-      }
-    }
-
-    getRedirectResult(auth).catch((err) => {
-      if (err) console.error("Redirect result error:", err);
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        await syncUserDoc(user);
-      } else {
-        state.userId = null;
-        updateUI();
-      }
-    });
-
-    loadLocalState();
-    updateUI();
-
-    // Expose helpers if needed by buttons in your HTML
-    window.quizEarnApp = {
-      triggerGoogleLogin,
-      logout: () => signOut(auth),
-      addRewardCoins: async (amount) => {
-        if (!Number.isFinite(amount) || amount <= 0) return;
-        state.coins += amount;
-        state.adsWatched += 1;
-        saveLocalState();
-        updateUI();
-        if (auth.currentUser) {
-          await updateDoc(doc(db, "users", auth.currentUser.uid), {
-            coins: increment(amount),
-            adsWatched: increment(1),
-            updatedAt: serverTimestamp()
+      document.getElementById("unlockQuizBtn").addEventListener("click", () => triggerRewardedAd("Quiz Entry Ad", 5, "quiz", startQuizRound));
+      document.getElementById("btn5050").addEventListener("click", () => {
+        if (qAnswered) return;
+        const item = QUIZ_BANK[qIndex];
+        triggerRewardedAd("50-50 Lifeline Ad", 0, "lifeline", () => {
+          let removed = 0;
+          document.querySelectorAll("[data-opt]").forEach((el, i) => {
+            if (i !== item.ans && removed < 2) { el.classList.add("removed"); removed++; }
           });
+          document.getElementById("btn5050").disabled = true;
+        });
+      });
+
+      document.getElementById("btnNextQ").addEventListener("click", () => {
+        if (qIndex < QUIZ_BANK.length - 1) { qIndex++; renderQuestion(); }
+        else {
+          const earned = qCorrect * 10;
+          document.getElementById("quizPlayCard").classList.add("hidden");
+          document.getElementById("quizGateCard").classList.remove("hidden");
+          if (earned > 0) addCoins(earned, `Quiz Reward (${qCorrect}/5)`);
+          else showToast("Quiz complete! Try again for coins.");
         }
-      }
-    };
+      });
+
+      document.querySelectorAll(".method-card").forEach(card => {
+        card.addEventListener("click", () => requestPayout(card.dataset.payout));
+      });
+
+      document.getElementById("saveNameBtn").addEventListener("click", () => {
+        const val = (document.getElementById("nameInput").value || "").trim();
+        if (!val) return showToast("Please enter a name");
+        state.name = val;
+        saveLocal();
+        renderAll();
+        showToast("Name saved!");
+      });
+
+      document.getElementById("resetProgressRow").addEventListener("click", () => {
+        state = { name: "Anant", email: "", signedIn: false, coins: 0, adsWatched: 0, refAdsCount: 0, history: [] };
+        saveLocal();
+        renderAll();
+        showToast("Progress reset");
+      });
+
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+    })();
   </script>
 </body>
 </html>
